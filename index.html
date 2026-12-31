@@ -48,7 +48,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:70
 <p class="hint">從原檔讀出。修改後會重新產生封面。</p></fieldset></form>
 <fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label></fieldset>
 </div>
-<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 1231-3）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
+<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 1231-4）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
 </div></main>
 
 <style>
@@ -278,12 +278,12 @@ const R = {
 };
 function classify(d) {
   // 拆掉包住目錄的內容控制項
-  for (let s; (s = [...d.body.children].find(e => isW(e, 'sdt')));) { const c = kid(s, 'sdtContent'); while (c && c.firstChild) d.body.insertBefore(c.firstChild, s); s.remove(); }
+  for (let s; (s = [...d.body.children].find(e => isW(e, 'sdt') || isW(e, 'customXml')));) { const c = isW(s, 'sdt') ? kid(s, 'sdtContent') : s; while (c && c.firstChild) d.body.insertBefore(c.firstChild, s); s.remove(); }
   freeTitles(d);
   const B = [], lab = labeler(d); let region = 'cover', refs = false, chap = 0;
   for (const el of [...d.body.children]) {
     if (isW(el, 'tbl')) { all(el, 'p').forEach(lab); B.push({ el, kind: region === 'cover' ? 'cover' : 'table', region, text: '' }); continue; }
-    if (!isW(el, 'p')) { if (!isW(el, 'sectPr')) B.push({ el, kind: 'misc', region, text: '' }); continue; }
+    if (!isW(el, 'p')) { if (isW(el, 'altChunk')) B.push({ el, kind: 'misc', region, text: '' }); continue; }
     let L = lab(el); if (L && !L.bullet && !L.text.trim()) L = null; const raw = textOf(el), lead = raw.match(/^[\s\u3000]*/)[0].length, typed = raw.slice(lead).replace(/[\s\u3000]+$/, '');
     const t = (L && L.text ? L.text + ' ' : '') + typed, flat = t.replace(/[\s\u3000]/g, ''), auto = !!(L && L.text);
     const b = { el, text: typed, full: t.trim(), lead, L, auto, region, kind: 'body', pic: hasPic(el) }; B.push(b);
@@ -554,7 +554,7 @@ function fmtRuns(p, o) {
   for (const r of runs(p)) fmtR(ensure(r, 'rPr'), { ...o, noU: r.parentNode.localName === 'hyperlink' });
   const pp = ensure(p, 'pPr'); let m = kid(pp, 'rPr'); if (!m) { m = p.ownerDocument.createElementNS(W, 'w:rPr'); put(pp, PORD, m); } fmtR(m, o);
 }
-const P = (t, T, r = {}, pre = '') => `<w:p><w:pPr>${r.style ? `<w:pStyle w:val="${r.style}"/>` : ''}${r.pb ? '<w:pageBreakBefore/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr>' : ''}<w:snapToGrid w:val="0"/><w:spacing w:before="${T.before || 0}" w:after="${T.after || 0}" w:line="${T.line || 240}" w:lineRule="auto"/><w:ind w:left="${T.left || 0}" w:firstLine="${T.first || 0}"/><w:jc w:val="${T.jc || 'center'}"/>${r.out !== undefined ? `<w:outlineLvl w:val="${r.out}"/>` : ''}<w:rPr>${FONTS}${T.bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${T.sz}"/><w:szCs w:val="${T.sz}"/></w:rPr>${r.sect || ''}</w:pPr>${pre}${t ? `<w:r><w:rPr>${FONTS}${T.bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${T.sz}"/><w:szCs w:val="${T.sz}"/></w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>` : ''}</w:p>`;
+const P = (t, T, r = {}, pre = '') => `<w:p><w:pPr>${r.style ? `<w:pStyle w:val="${r.style}"/>` : ''}${r.pb ? '<w:pageBreakBefore/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr>' : ''}<w:snapToGrid w:val="0"/><w:spacing w:before="${T.before || 0}" w:after="${T.after || 0}" w:line="${T.line || 240}" w:lineRule="auto"/><w:ind w:left="${T.left || 0}" w:firstLine="${T.first || 0}"/><w:jc w:val="${T.jc || 'center'}"/>${r.out !== undefined ? `<w:outlineLvl w:val="${r.out}"/>` : ''}<w:rPr>${FONTS}${T.bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="000000"/><w:sz w:val="${T.sz}"/><w:szCs w:val="${T.sz}"/></w:rPr>${r.sect || ''}</w:pPr>${pre}${t ? `<w:r><w:rPr>${FONTS}${T.bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="000000"/><w:sz w:val="${T.sz}"/><w:szCs w:val="${T.sz}"/></w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>` : ''}</w:p>`;
 function coverXml(c, M) {
   const zh = c.zh || '（中文題目）', en = c.en || '(English Title)', zl = Math.ceil([...zh].reduce((n, x) => n + (/[\x00-\xff]/.test(x) ? .55 : 1), 0) / 14.5), el = Math.ceil(en.length / 42);
   const gap = Math.max(0, Math.min(89, 640 - (235 + zl * 39 + 26 + el * 23 + 26 * 3 + 85)));
@@ -699,8 +699,8 @@ async function fixDocx(buf, mode, cover, opt, wmBytes) {
   const nf = mk(sectXml(ci >= 0 ? 'body' : 'front', false, final, opt.wm)); final.replaceWith(nf);
   const seq = [...body.children].map(e => isW(e, 'sectPr') ? e : isW(e, 'p') && sectOf(e)).filter(Boolean); let pf = '';
   for (const s of seq) { const n = kid(s, 'pgNumType'), f = at(n, 'fmt') || ''; if (f && f !== pf) { n.setAttributeNS(W, 'w:start', '1'); kid(s, 'type').setAttributeNS(W, 'w:val', 'nextPage'); } pf = f; }
-  for (const e of [...body.children]) if (isW(e, 'p') && sectOf(e)) { const n = e.nextElementSibling, t = n && isW(n, 'p') && kid(kid(n, 'pPr'), 'pageBreakBefore'); const s = seq[seq.indexOf(sectOf(e)) + 1]; if (t && at(kid(s, 'type'), 'val') === 'nextPage') t.setAttributeNS(W, 'w:val', '0'); }
-  for (const b of B) if (/^(title|chapter)$/.test(b.kind)) { const q = b.el.previousElementSibling; if (q && isW(q, 'p')) own(q, 'br').filter(x => at(x, 'type') === 'page').forEach(x => x.remove()); }
+  for (const e of [...body.children]) if (isW(e, 'p') && sectOf(e)) { let n = e.nextElementSibling; while (n && !isW(n, 'p') && !isW(n, 'tbl') && !isW(n, 'sectPr')) n = n.nextElementSibling; const t = n && isW(n, 'p') && kid(kid(n, 'pPr'), 'pageBreakBefore'); const s = seq[seq.indexOf(sectOf(e)) + 1]; if (t && at(kid(s, 'type'), 'val') === 'nextPage') t.setAttributeNS(W, 'w:val', '0'); }
+  for (const b of B) if (/^(title|chapter)$/.test(b.kind)) { let q = b.el.previousElementSibling; while (q && !isW(q, 'p') && !isW(q, 'tbl')) q = q.previousElementSibling; if (q && isW(q, 'p')) own(q, 'br').filter(x => at(x, 'type') === 'page').forEach(x => x.remove()); }
   balanceFields(body);
   /* 8 寫回套件 */
   const z = d.zip, rl = d.rels.documentElement, addRel = (id, type, t) => { const e = d.rels.createElementNS(REL, 'Relationship'); e.setAttribute('Id', id); e.setAttribute('Type', RT + type); e.setAttribute('Target', t); [...rl.children].filter(c => c.getAttribute('Id') === id).forEach(c => c.remove()); rl.appendChild(e); };
@@ -762,11 +762,11 @@ const LH = 1.3; // 標楷體在 Word 的單行行高約為字級的 1.3 倍
 function lines(root) { for (const p of root.querySelectorAll('p')) { const v = getComputedStyle(p), inl = p.style.lineHeight, k = parseFloat(inl) && !/[a-z%]/i.test(inl) ? parseFloat(inl) : 1; if (!/pt|px/.test(inl)) p.style.lineHeight = (k * LH).toFixed(3); } }
 async function paginate(bytes, box) { // 修正後預覽：依 A4 與邊界實際分頁
   const d = await openDocx(bytes), secs = [[]], zones = []; let pf = 'cover';
-  for (const e of d.body.children) { if (isW(e, 'sectPr')) { zones.push(e); break; } secs[secs.length - 1].push(e); const s = isW(e, 'p') && sectOf(e); if (s) { zones.push(s); secs.push([]); } }
+  for (const e of d.body.children) { if (isW(e, 'sectPr')) { zones.push(e); break; } if (!isW(e, 'p') && !isW(e, 'tbl')) continue; secs[secs.length - 1].push(e); const s = isW(e, 'p') && sectOf(e); if (s) { zones.push(s); secs.push([]); } }
   const out = document.createElement('div'); out.id = 'pages2'; const els = [...box.querySelectorAll('section.docx')], where = {}, tocs = [], css = 96 / 1440; let no = 0;
   const host = document.createElement('div'); host.className = 'docx'; host.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;zoom:1'; $('paper').append(host); const styles = [...box.querySelectorAll('style')];
   els.forEach((sec, si) => {
-    const X = secs[si] || [], z = zones[si], art = sec.querySelector('article') || sec, K = [...art.children], g = kid(z, 'pgMar'), ps = kid(z, 'pgSz'), W1 = +at(ps, 'w') * css, H1 = +at(ps, 'h') * css, m = Object.fromEntries(['top', 'right', 'bottom', 'left'].map(k => [k, +at(g, k) * css])), fmt = at(kid(z, 'pgNumType'), 'fmt'), H = H1 - m.top - m.bottom;
+    const X = secs[si] || [], z = zones[si], art = sec.querySelector('article') || sec, K = [...art.children].filter(e => /^(P|TABLE)$/.test(e.tagName)), g = kid(z, 'pgMar'), ps = kid(z, 'pgSz'), W1 = +at(ps, 'w') * css, H1 = +at(ps, 'h') * css, m = Object.fromEntries(['top', 'right', 'bottom', 'left'].map(k => [k, +at(g, k) * css])), fmt = at(kid(z, 'pgNumType'), 'fmt'), H = H1 - m.top - m.bottom;
     if (at(kid(z, 'pgNumType'), 'start')) no = 0;
     const same = K.length === X.length, hold = document.createElement('div'); hold.style.cssText = `display:flow-root;width:${W1 - m.left - m.right}px`; K.forEach(k => hold.append(k)); host.append(hold); lines(hold);
     K.forEach((k, i) => { const x = same && X[i]; if (!x || !isW(x, 'p')) return;
