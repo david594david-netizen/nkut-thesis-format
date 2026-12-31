@@ -2,6 +2,8 @@
 
 南開科技大學長期照顧與管理系　福祉科技與服務管理研究所
 
+**大衛林老師開發**
+
 上傳 Word 檔（.docx），網頁會檢查並修正「論文計畫書」與「碩士論文」的格式，再下載修正後的檔案。
 
 使用網址：https://david594david-netizen.github.io/nkut-thesis-format/
