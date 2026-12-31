@@ -46,9 +46,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:70
 <form id="cover"><fieldset><legend>封面資料</legend>
 <label class="fld">中文題目<input id="c-zh" autocomplete="off"></label><label class="fld">英文題目<input id="c-en" autocomplete="off"></label><label class="fld">研究生<input id="c-student" autocomplete="off"></label><label class="fld">指導教授<input id="c-advisor" autocomplete="off"></label><label class="fld">年月<input id="c-date" autocomplete="off" placeholder="中華民國一一五年十二月"></label>
 <p class="hint">從原檔讀出。修改後會重新產生封面。</p></fieldset></form>
-<fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label></fieldset>
+<fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label><label class="chk"><input type="checkbox" id="o-apa" checked>依 APA 第七版修正參考文獻並排序</label></fieldset>
 </div>
-<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 1231-5）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
+<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 1231-6）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
 </div></main>
 
 <style>
@@ -65,12 +65,15 @@ details.f{border-bottom:1px solid var(--line)}details.f summary{display:grid;gri
 .sh p{font-family:"標楷體","DFKai-SB","BiauKai",serif;line-height:1.35}.sh p small{font:13px/1.3 "Noto Sans TC",sans-serif;color:#a11215;display:block}.sh .c{text-align:center}
 .lv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:start}.tree{margin:12px 0 0;padding:0;list-style:none;border-left:2px solid var(--redt)}.tree li{padding:7px 0 7px 14px;border-bottom:1px solid var(--line)}.tree b{font-weight:700;margin-inline-end:10px}
 table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}th,td{text-align:start;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:3px solid var(--redt)}
+@media(max-width:600px){#apa thead{display:none}#apa tr,#apa th,#apa td{display:block;width:auto!important;border:0;padding:4px 0}#apa tr{padding:10px 0;border-bottom:1px solid var(--line)}}
 @media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr)}.pages{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}}
+#apa td{overflow-wrap:anywhere;line-height:1.6;padding-right:18px}#apa th:first-child{width:84px}
 .foot{background:var(--red);color:#fff}.foot .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}.foot .by{grid-column:1/-1;border-top:1px solid #fff8;padding-top:16px;text-align:center;font-weight:700}.foot h3{margin-bottom:4px}
 </style>
 <section class="band rule"><div class="in"><h2>系統依照的格式</h2><div class="pages" id="pages"></div>
-<div class="lv"><div><h3>章節與條列的層次</h3><ul class="tree" id="tree"></ul></div><div><h3>計畫書與論文不同的地方</h3><table><thead><tr><th>項目</th><th>論文計畫書</th><th>碩士論文</th></tr></thead><tbody id="diff"></tbody></table></div></div></div></section>
-<footer class="band foot"><div class="in"><div><h3>下載後先更新目錄</h3><p>用 Word 開啟時若詢問是否更新欄位，請選「是」。或按 Ctrl+A，再按 F9，選「更新整個目錄」，頁碼就會填入。</p></div><div><h3>舊的 .doc 檔怎麼辦</h3><p>用 Word 開啟，另存新檔，存檔類型選「Word 文件 (*.docx)」，再上傳。</p></div><div><h3>系統不會改的內容</h3><p>論文文字、數據、表格框線、問卷附錄的排版都保留原樣。繳交前仍請指導教授確認。</p></div><p class="by">南開科技大學長照系　大衛林老師開發</p></div></footer>
+<div class="lv"><div><h3>章節與條列的層次</h3><ul class="tree" id="tree"></ul></div><div><h3>計畫書與論文不同的地方</h3><table><thead><tr><th>項目</th><th>論文計畫書</th><th>碩士論文</th></tr></thead><tbody id="diff"></tbody></table></div></div>
+<div><h3>參考文獻依 APA 第七版</h3><p class="hint">書名、刊名與卷號要標示：中文粗體，英文與數字斜體。例子取自系上提供的 APA 第七版規範。</p><table class="stack" id="apa"><thead><tr><th>類型</th><th>中文</th><th>英文</th></tr></thead><tbody></tbody></table></div></div></section>
+<footer class="band foot"><div class="in"><div><h3>下載後先更新目錄</h3><p>用 Word 開啟時若詢問是否更新欄位，請選「是」。或按 Ctrl+A，再按 F9，選「更新整個目錄」，頁碼就會填入。</p></div><div><h3>舊的 .doc 檔怎麼辦</h3><p>用 Word 開啟，另存新檔，存檔類型選「Word 文件 (*.docx)」，再上傳。</p></div><div><h3>系統不會改的內容</h3><p>論文文字、數據、表格框線、問卷附錄的排版都保留原樣。參考文獻只調整格式，缺少的資料會列在「要您確認」。繳交前仍請指導教授確認。</p></div><p class="by">南開科技大學長照系　大衛林老師開發</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js"></script>
@@ -300,7 +303,7 @@ function classify(d) {
       region = 'body'; refs = false; chap = m ? toNum(m[1]) : chap + 1; Object.assign(b, { kind: 'chapter', region, n: chap, seen: m ? m[1] : '', noNum: !m, name: m ? t.slice(m[0].length).replace(/\s+/g, ' ').trim() : typed }); continue;
     }
     if (region === 'cover') { b.kind = 'cover'; continue; }
-    if (refs) { b.kind = R.ref.test(flat) ? 'refhead' : 'ref'; continue; }
+    if (refs) { b.kind = R.ref.test(flat) ? 'refhead' : 'ref'; if (b.kind === 'ref' && /^(https?:|doi|取自|www\.|Retrieved)/i.test(typed)) { let k = B.length - 2; while (k >= 0 && B[k].kind === 'blank') k--; const pv = B[k]; if (pv && pv.kind === 'ref' && !/https?:/.test(pv.text) && !sectOf(pv.el) && !sectOf(el)) { pv.el.appendChild(node(el.ownerDocument, `<w:r><w:t xml:space="preserve"> ${xesc(typed)}</w:t></w:r>`)); pv.text = textOf(pv.el).trim(); pv.full = pv.text; el.remove(); B.pop(); } } continue; }
     if (R.kw.test(t)) { b.kind = 'kw'; continue; }
     if (b.pic) { b.kind = 'figure'; m = typed.match(R.cap); if (m) b.capIn = m[1] + toNum(m[2]) + '.' + m[3]; continue; }
     if (hasMath(el) && flat.length < 12) { b.kind = 'math'; continue; }
@@ -319,6 +322,124 @@ function classify(d) {
     }
   }
   return B;
+}
+
+/* ---------- APA 第七版參考文獻 ----------
+   parseRef(原文) → { zh, type, text, emph:[[起,迄]…], issues:[…] }
+   emph 是要標示的範圍：中文字粗體，英文與數字斜體。 */
+const CJ = '\\u3400-\\u9fff\\uf900-\\ufaff';
+const CITY_ZH = '(?:(?:臺|台)(?:北|中|南|東)|新北|桃園|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|北京|上海|廣州|南京|香港|臺灣|台灣)(?:市|縣)?';
+const CITY_EN = "(?:New York|London|Boston|Chicago|Cambridge|Oxford|San Francisco|Thousand Oaks|Hillsdale|Englewood Cliffs|Upper Saddle River|Berlin|Heidelberg|Washington|Philadelphia|Amsterdam|Los Angeles|Newbury Park|Beverly Hills|Mahwah|Hoboken|Belmont|Reading|Baltimore|Toronto|Sydney|Singapore|Tokyo|Paris|Geneva|Princeton|New Haven|Stanford|Berkeley|Englewood|Homewood|Orlando|Fort Worth|Pacific Grove|Dordrecht|Basingstoke|Harlow|Chichester|Hove|Los Alamitos)";
+const NEWS = /(報|日報|晚報|時報|新聞網?|新聞報|News|Times|Post|Journal|Guardian|Tribune|Herald)$/;
+const half = s => s.replace(/[\uff01-\uff5e]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, ' ').replace(/。/g, '.').replace(/、/g, ',');
+const sqz = s => s.replace(/[\s\u3000]+/g, ' ').trim();
+function parseRef(raw) {
+  const issues = [], zhRest = r => (r.match(new RegExp(`[${CJ}]`, 'g')) || []).length;
+  let s = sqz([...raw].map(norm1).join('').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '').replace(/^\s*(?:\[\d+\]|\d{1,3}[.、)]\s|[•●◆■])\s*/, '')).replace(/[‐‑‒–—−~～](?=\s*\d)/g, (c, i, a) => /\d\s*$/.test(a.slice(0, i)) ? '-' : c);
+  const zh = zhRest(s.replace(/https?:\S+/g, '')) > 3;
+  /* 網址與 DOI */
+  let url = '', m = s.match(/(?:[,，.。]?\s*(?:(?:Retrieved|Accessed)\s+(?:[A-Z][a-z]+\s+\d{1,2},?\s*\d{4},?\s*)?(?:from)?|Available\s+(?:at|from)|[(（]?(?:\d{4}\s*年\s*\d+\s*月\s*\d+\s*日)?(?:取自|檢索自|擷取自|引自|資料取自|網址|下載自)[)）]?)\s*[:：]?\s*)?(https?:\/\/(?:dx\.)?doi\.org\/|doi\s*[:：]\s*(?:https?:\/\/(?:dx\.)?doi\.org\/)?|https?:\s?\/\/|www\.)\s*(\S+(?:\s(?=[a-z0-9_\-/]+[/.?=&]\S*$)\S+)*)\s*[。.]?\s*$/i);
+  if (m) { const p = /doi/i.test(m[1]) ? 'https://doi.org/' : /^www/i.test(m[1]) ? 'https://www.' : m[1].replace(/\s/g, ''); url = p + m[2].replace(/\s/g, '').replace(/。(?=[a-z])/gi, '.').replace(/[。.,，]+$/, ''); s = s.slice(0, m.index).trim(); }
+  if (/https?:|www\./i.test(s)) issues.push('網址後面還有其他文字，請確認');
+  /* 作者（日期） */
+  m = s.match(/^(.*?)\s*[,，.。]?\s*[(（]\s*((?:民國?|西元)?\s*\d{2,4}\s*[a-z]?(?:\s*年)?(?:\s*[,，]?\s*[^()（）]{0,28})?|出版中|印刷中|in press|n\.\s?d\.|無日期|日期不詳)\s*[)）]\s*[。.,，:：]*\s*(.*)$/i);
+  if (!m || !m[1]) return { zh, type: null, text: sqz(raw), emph: [], issues: ['看不出「作者（年）。題名。」的結構，修好後才能排序'], who: '', bad: true };
+  let [, au, dt, rest] = m; au = au.trim(); dt = dt.trim(); rest = rest.trim();
+  const zhA = new RegExp(`[${CJ}]`).test(au);
+  if (/^(民|西元)/.test(dt) || /^\d{2,3}(?!\d)/.test(dt)) { const y = dt.match(/\d+/)[0]; if (y.length < 4) issues.push(`年份要用西元，民國 ${y} 年是 ${+y + 1911} 年`); else dt = dt.replace(/^西元\s*/, ''); }
+  /* 作者 */
+  if (zhA) {
+    au = au.replace(new RegExp(`(?<=[${CJ}])\\s+(?=[${CJ}])`, 'g'), '');
+    const parts = au.replace(/\s*[,，&＆;；]\s*(?:&|and)?\s*/g, '、').split('、').filter(Boolean); if (parts.length > 1 && parts.every(p => new RegExp(`^[${CJ}．·]{2,5}$`).test(p))) au = parts.join('、');
+    au = au.replace(/[。，,.]$/, ''); if (au.split('、').length > 20 && !/…/.test(au)) issues.push('作者 21 人以上，只列前 19 位，加「……、」再列最後一位');
+    if (new RegExp(`^[${CJ}]{2,4}等人?$`).test(au)) issues.push('參考文獻要列出全部作者，不用「等」');
+  } else {
+    au = half(au).replace(/\s*,\s*/g, ', ').replace(/\s*;\s*/g, ', ').replace(/\s*(?:&|\band\b)\s*/g, (x, i, a) => /&/.test(x) || /\.,?\s*$/.test(a.slice(0, i)) ? ' & ' : x).replace(/\b([A-Z])\.\s*(?=[A-Z](?:\.|$))/g, '$1. ').replace(/\s+/g, ' ').trim();
+    au = au.replace(/\.,?\s*& /g, '., & ').replace(/([A-Z]\.),\s*,/g, '$1,').replace(/, (?=, )/g, '').replace(/, *$/, '');
+    au = au.replace(/((?:^|, |& )[A-ZÀ-Ž][\w’'\-À-ž]+(?: [A-Z][\w\-]+)?, [A-Z])(?=$|, )/g, '$1.');
+    const inits = /(?:^|\s)[A-Z]\.(?=$|[,\s])/.test(au); if (/et al/i.test(au)) issues.push('參考文獻要列出全部作者，不用 et al.');
+    if (inits) { const n = au.replace(/ & /g, ' ').split(/(?<=\.),\s+/).length; if (n > 1 && !/&|…|\.\.\./.test(au)) issues.push('最後一位作者前面要加「&」'); if (!/^[^,]+, [A-Z]/.test(au) || au.replace(/ & /g, ' ').split(/(?<=\.),\s+/).some(p => !/,/.test(p))) issues.push('英文作者寫成「姓, 名縮寫」，例如 Smith, A. B.'); if (n > 20 && !/…/.test(au)) issues.push('作者 21 人以上，只列前 19 位，加「…」再列最後一位'); }
+    else if (/^[A-Z][a-z]+, [A-Z][a-z]{2,}(?:$|, | &)/.test(au)) issues.push('英文作者的名字用縮寫，例如 Smith, A. B.');
+  }
+  const L = [], put = (t, e) => { if (t) L.push([t, e ? 1 : 0]); };
+  let type = null;
+  if (zh) {
+    dt = dt.replace(/\s+/g, '').replace(/^(\d{4})年$/, '$1').replace(/(\d)[–—~～](\d)/g, '$1-$2').replace(/印刷中/, '出版中'); if (!/^[A-Za-z]/.test(dt)) dt = dt.replace(/^(\d{4}[a-z]?),(\d)/, '$1年$2');
+    put(`${!zhA && /(^|[\s.])[A-Z]$/.test(au) ? au + '.' : au}（${dt}）。`);
+    let r = rest.replace(new RegExp(`(?<=[${CJ}，。；：、（）〔〕]) +(?=[${CJ}，。；：、（）〔〕])`, 'g'), x => rest.includes('版') && 0 ? x : ' ');
+    const C = `[${CJ}）)〕」』》]`;
+    r = r.replace(new RegExp(`(?<=${C}|\\d) ?, ?(?=[${CJ}\\d(（])`, 'g'), '，').replace(new RegExp(`(?<=${C}) ?; ?`, 'g'), '；').replace(new RegExp(`(?<=${C}) ?: ?`, 'g'), '：').replace(new RegExp(`(?<=${C}) ?[.．] ?(?=[${CJ}A-Z(（〔\\[]|$)`, 'g'), '。').replace(new RegExp(`(?<=[${CJ}]) ?\\? ?`, 'g'), '？').replace(/ ?([，。；：？！]) ?/g, '$1').replace(/。{2,}/g, '。');
+    r = r.replace(/(^|。)[《〈「]([^》〉」。]+)[》〉」](?=[（(，。]|$)/g, '$1$2').replace(/[。．.\s]+$/, '');
+    let kept = ''; const ks = r.match(/[。，]?\s*(?:取自|引自)?\s*(?:國家圖書館|(?:臺|台)灣博碩士論文(?:知識加值)?系統|全國博碩士論文[^。，]*)[。，]?\s*(?:[（(]\s*系統編號[^）)]*[）)])?[。]?$/); if (ks) { kept = ks[0].replace(/^[。，\s]+/, '').replace(/[。\s]*$/, '。').replace(/。[（(]\s*系統編號\s*([^）)]*)[）)]。$/, '（系統編號 $1）。').replace(/[（(]\s*系統編號\s*[:：]?\s*([^）)\s]+)\s*[）)]/, '（系統編號 $1）'); r = r.slice(0, ks.index).trim(); }
+    /* 學位論文 */
+    const lv = x => /博士/.test(x) ? '博士' : '碩士', degEnd = (tt, dg, sch) => { type = '學位論文'; put(tt.replace(/[，。\s]$/, ''), 1); if (dg) put(`〔未出版之${dg}論文〕。`); else { put('。'); issues.push('題名後面註明〔未出版之碩士論文〕或〔未出版之博士論文〕'); } sch = sch.replace(/^(?:未出版|未發表)[，。]?/, '').replace(new RegExp(`[，。]\\s*${CITY_ZH}(?=$|[。，])`, 'g'), '').replace(/^[。，、\s]+|[。，\s]+$/g, '').replace(/[，。]/g, ''); if (sch) put(sch + '。'); else { if (kept) put(kept); issues.push('學位論文要寫出學校與系所（例如：南開科技大學福祉科技與服務管理研究所），並刪去「取自」'); } };
+    if ((m = r.match(/^(.+?)[。，]?\s*[（(〔\[【]\s*(?:未出版|未發表)?(?:之|的)?\s*([^（(〔\[】〕）)。]{0,30}?)(碩士|博士)(?:學位)?論文\s*[）)〕\]】]\s*(.*)$/))) degEnd(m[1], lv(m[3]), m[4] || m[2]);
+    else if ((m = r.match(/^(.+?)。([^。]{4,40}?)(?:未出版|未發表)?(?:之|的)?(碩士|博士)(?:學位)?論文(?=$|[。，])(.*)$/))) degEnd(m[1], lv(m[3]), m[2]);
+    else if (kept) degEnd(r, '', '');
+    /* 專書篇章 */
+    else if ((m = r.match(/^(.+?)。(?:在|載於|收於|輯於|收錄於|見)([^（(，]+)[（(](主編|編|編著|編輯|主持)[）)]\s*[，：]?\s*(.+?)\s*[（(]\s*(?:第|頁|pp?\.)?\s*([\d\-]+)\s*頁?\s*[）)]。?(.*)$/))) { type = '專書篇章'; put(`${m[1]}。在${m[2]}（${m[3]}），`); put(m[4], 1); put(`（頁 ${m[5]}）。`); const pb = m[6].replace(new RegExp(`^${CITY_ZH}[：:]`), '').replace(/。$/, ''); if (pb) put(pb + '。'); else issues.push('補上出版社'); }
+    /* 期刊與雜誌 */
+    else if ((m = r.match(new RegExp(`^(.+?[。？！])([^。]{2,40}?)[，,。]?\\s*(?:第\\s*)?(\\d+)\\s*(?:卷)?[，,]?\\s*(?:[（(]\\s*第?\\s*([^）)]+?)\\s*期?\\s*[）)]|第?\\s*(\\d+(?:[-/]\\d+)?)\\s*期)?\\s*(期)?(?:[，,：:]\\s*(?:第|頁|pp?\\.)?\\s*([A-Za-z]?\\d[\\d\\-、,]*)\\s*頁?)?$`))) && !/^(第|增訂|修訂)/.test(m[2]) && !new RegExp(`^${CITY_ZH}[：:]`).test(m[2]) && (m[4] || m[5] || m[6] || m[7]) && !/[（(：:]$/.test(m[2])) {
+      type = '期刊'; put(m[1]); put(m[2].trim(), 1); put('，'); put(m[3], 1); const is = m[4] || m[5]; if (is) put(`(${is.replace(/\s/g, '')})`); if (m[7]) put('，' + m[7].replace(/,/g, '、')); else issues.push('期刊文章補上頁碼'); put('。');
+    }
+    else if ((m = r.match(/^(.+?[。？！])([^。，]{2,30})，([^，。]{1,8}[期號])，(?:頁|第)?\s*([\d\-]+)頁?$/))) { type = '期刊'; put(m[1]); put(m[2], 1); put(`，${m[3]}，${m[4]}。`); }
+    else if (/出版中/.test(dt) && (m = r.match(/^(.+?。)([^。]+)$/))) { type = '期刊'; put(m[1]); put(m[2], 1); put('。'); }
+    /* 會議 */
+    else if ((m = r.match(/^(.+?)\s*[〔\[【（(]\s*([^〕\]】）)]*(?:發表|演講|海報|口頭))\s*[〕\]】）)]\s*。?(.*)$/))) { type = '會議'; const q = m[1].match(/^(.+?。在[^（(]+[（(]主持[）)]，)(.+)$/); if (q) { put(q[1]); put(q[2], 1); } else put(m[1], 1); put(`〔${m[2]}〕。`); if (m[3]) put(m[3] + '。'); else issues.push('補上研討會名稱與地點'); }
+    /* 報紙 */
+    else if ((m = r.match(/^(.+?[。？！])([^。，]{2,14}(?:報|新聞網|新聞報))(?:[，,]\s*(?:第\s*)?([A-Z]?\d+[^，。]{0,3})\s*)?$/))) { type = '報紙'; put(m[1]); put(m[2], 1); if (m[3]) put('，' + (/版$/.test(m[3]) ? m[3] : m[3] + ' 版')); put('。'); }
+    /* 圖書、報告、網頁：題名（版次、譯者或編號）。出版者。 */
+    else if ((m = r.match(/^(.+?)(?:\s*([（(][^）)]*(?:版|譯|編|刷|[A-Z]{2,}|\d{3,})[^）)]*[）)]))?。([^。]+?)(?:。?\s*([（(]原著[^）)]*[）)]))?$/))) {
+      let pb = m[3], q; type = url ? '網頁' : '圖書'; q = pb.match(new RegExp(`^${CITY_ZH}(?:[，,]\\s*(?:臺灣|台灣))?[：:]\\s*(.+)$`)); if (q) pb = q[1]; else if (new RegExp(`^${CITY_ZH}$`).test(pb)) issues.push('只有出版地，請改成出版社'); put(m[1], 1); if (m[2]) put('（' + m[2].slice(1, -1).trim() + '）'); put('。' + pb + '。'); if (m[4]) put('（' + m[4].slice(1, -1) + '）');
+    }
+    else if (url && (m = r.match(/^([^。]+?)\s*[（(]([A-Z]{2,}[^）)]*\d[^）)]*)[）)]$/))) { type = '報告'; put(m[1], 1); put(`（${m[2]}）。`); }
+    else if (url && r && !/。/.test(r)) { type = '網頁'; put(r, 1); put('。'); if (!/(部|局|會|院|署|處|館|府|社|大學|公司|中心|組織|基金會)$/.test(au)) issues.push('補上網站名稱'); }
+    else { put(r + (r ? '。' : '')); issues.push('看不出文獻類型，請確認題名、刊名或出版社是否齊全'); }
+    if (url) put(url);
+  } else {
+    dt = half(dt).replace(/\s*,\s*/g, ', ').replace(/^(\d{4})\s+([A-Z][a-z]+)/, '$1, $2');
+    let r = half(rest).replace(/[“”]/g, '"').replace(/\s+([,;:.)\]])/g, '$1').replace(/([(\[])\s+/g, '$1').replace(/([,;:])(?=[A-Za-z(])/g, '$1 ').replace(/,\s*\./g, '.').replace(/([a-z)])\.(?=[A-Z][a-z])/g, '$1. ').replace(/\.\s*,(?=\s*In\b)/g, '.').replace(/\.{2}(?!\.)/g, '.').replace(/(?<=\S)\s*&\s*(?=\S)/g, ' & ').replace(/(\S)([(\[])(?=[A-Za-z])/g, '$1 $2').replace(/^"([^"]+?)[.,]?"[.,]?\s*/, '$1. ').replace(/\s+/g, ' ').replace(/[.,\s]+$/, '').trim();
+    au = au.replace(/\.$/, ''); put(`${au}${/[A-Z]$/.test(au) && /(?:^|\s|-)[A-Z]$/.test(au) ? '.' : /\)$/.test(au) ? '' : '.'} (${dt}). `.replace(/([A-Z])\.\. /, '$1. '));
+    const noCity = p => p.replace(new RegExp(`^(?:${CITY_EN}(?:, ?(?:[A-Z]{2}|D\\.?C\\.?|UK|England|[A-Z][a-z]+))?|[A-Z][A-Za-z ]+, ?[A-Z]{2}|[A-Z]{2}) ?: ?`), '');
+    if ((m = r.match(/^(.+?)[.,]?\s*[(\[]\s*((?:Unpublished |Published )?[^)\]]*?(?:doctoral|master[’']?s?|Ph\.?D\.?)[^)\]]*?(?:dissertation|thesis))[^)\]]*[)\]][.,]?\s*(.*)$/i))) { type = '學位論文'; put(m[1], 1); put(` [${m[2].replace(/^unpublished/i, 'Unpublished').replace(/master'?s?/i, x => /'s/i.test(x) ? 'master’s' : x)}].`); const q = m[3].replace(/,\s*[A-Z][\w ]+(?:, [A-Z]{2})?$/, x => /Universit|College|Institute/.test(x) ? x : ''); if (q) put(` ${q}.`); else issues.push('學位論文要寫出學校名稱'); }
+    else if ((m = r.match(/^(.+?[.?!]) In:? (.+?) \((Eds?)\.?\),? ?(.+?),? ?\(?((?:[\w. ]+ed\., )?pp?\.) ?([\d\-]+)\)?[.,]? ?(.*)$/i))) { type = '專書篇章'; put(`${m[1]} In ${m[2].replace(/(?<=\.)(?=[A-Z])/g, ' ')} (${m[3]}.), `); put(m[4].replace(/[.,(]$/, ''), 1); put(` (${m[5]} ${m[6]}).`); const pb = noCity(m[7]); if (pb) put(` ${pb}.`); else issues.push('補上出版社'); }
+    else if ((m = r.match(/^(.+?[.?!]) ([^?!]+?),? (?:Vol(?:ume)?\.? ?)?(\d+)(?: ?\(([^)]+)\)|, ?(?:No|Issue|Iss)\.? ?(\d+))?(?:[,:] ?(?:pp?\.? ?)?([A-Za-z]?\d[\w\-]*(?:, ?\d[\d\-]*)*|Article [\w]+))?$/i)) && !/\b(ed|eds|Trans|In)\b\.?$/i.test(m[2]) && (m[4] || m[5] || m[6])) { type = '期刊'; let t = m[1], j = m[2]; const k = j.lastIndexOf('. '); if (k > 0 && !/^(J|Am|Int|Br|Eur|Acad|Rev|Educ|Psychol|Soc)\b/.test(j)) { t += ' ' + j.slice(0, k + 1); j = j.slice(k + 2); } put(t + ' '); put(j.trim(), 1); put(', '); put(m[3], 1); const is = m[4] || m[5]; if (is) put(`(${is})`); if (m[6]) put(', ' + m[6]); else issues.push('期刊文章補上頁碼'); put('.'); }
+    else if (/in press/i.test(dt) && (m = r.match(/^(.+?[.?!]) ([^.]+)$/))) { type = '期刊'; put(m[1] + ' '); put(m[2], 1); put('.'); }
+    else if ((m = r.match(/^(.+?)\.? \[([^\]]*(?:presentation|session|paper|poster|speech|address|lecture)[^\]]*)\]\.? ?(.*)$/i))) { type = '會議'; put(m[1], 1); put(` [${m[2]}].`); if (m[3]) put(` ${m[3]}.`); else issues.push('補上研討會名稱與地點'); }
+    else if (/,/.test(dt) && (m = r.match(/^(.+?[.?!]) ([^.]+?)(?:, (?:pp?\. ?)?([A-Z]?\d[\d\-, ]*))?$/)) && (NEWS.test(m[2]) || m[3])) { type = '報紙'; put(m[1] + ' '); put(m[2], 1); put((m[3] ? ', ' + m[3] : '') + '.'); }
+    else if (/^\d{4}, \D*$/.test(dt) && !/\d/.test(dt.slice(6)) && url && (m = r.match(/^(.+?[.?!]) ([^.]+)$/)) && !/\((?:\d|Rev)/.test(m[1])) { type = '雜誌'; put(m[1] + ' '); put(m[2], 1); put('.'); }
+    else if ((m = r.match(/^(.+?)(?:\.? (\([^)]*(?:\bed\b|Ed\.|eds?\.|Trans|Rev|Vol|No\.|Report|Publication)[^)]*\)))?([.?!]) ([^(]+?)\.?(?: (\(Original[^)]*\)))?$/i))) { const pb = noCity(m[4].trim()); type = url && /,/.test(dt) ? '網頁' : '圖書'; if (/[?!]/.test(m[3])) put(m[1] + m[3], 1); else put(m[1], 1); if (m[2]) put(' ' + m[2].replace(/(\d)(st|nd|rd|th) edition/i, '$1$2 ed.')); put(`${/[?!]/.test(m[3]) ? '' : '.'} ${pb}.`); if (m[5]) put(' ' + m[5]); if (/^[A-Z][\w ]+, [A-Z]{2}$/.test(pb)) issues.push('只有出版地，請改成出版社'); }
+    else { put(r + (r ? '.' : '')); issues.push('看不出文獻類型，請確認題名、刊名或出版社是否齊全'); }
+    if (url) put(' ' + url);
+    if (type === '期刊') { const J = (L.find(x => x[1]) || [''])[0]; if (/^[a-z]/.test(J) || J.split(/\s+/).some(w => /^[a-z]{4,}$/.test(w) && !/^(with|from|into|over|upon)$/.test(w))) issues.push('英文刊名每個主要字的字首都要大寫'); }
+    const tt = (L.find((x, i) => i > 0) || [''])[0], ws = tt.replace(/^[^:]*?/, '').split(/\s+/).slice(1).filter(w => /^[A-Za-z]{4,}/.test(w)); if (/期刊|圖書|專書/.test(type || '') && ws.length > 4 && ws.filter(w => /^[A-Z][a-z]/.test(w)).length / ws.length > .7) issues.push('英文題名只有句首、冒號後與專有名詞大寫');
+  }
+  let text = '', emph = []; for (const [t, e] of L) { if (e) { const a = text.length + (t.length - t.trimStart().length); emph.push([a, text.length + t.trimEnd().length]); } text += t; } text = text.replace(/\s+$/, '');
+  return { zh, type, text, emph, issues, who: au, year: dt };
+}
+/* 段落 → [字, 粗, 斜]；目標 → 同樣結構，便於比較 */
+const refPlain = p => ![...p.getElementsByTagName('*')].some(e => /^(drawing|pict|object|footnoteReference|endnoteReference|ins|del|commentReference|oMath|sym)$/.test(e.localName));
+function refStyled(d, p) { const c = new Map(); return charMap(p).map(([ch, n]) => { const r = n.parentNode; if (!c.has(r)) c.set(r, [on(rVal(d, p, r, 'b', '0')), on(rVal(d, p, r, 'i', '0'))]); return [ch, ...c.get(r)]; }); }
+function refTarget(d, p) {
+  const cur = refStyled(d, p), raw = cur.map(c => c[0]).join(''), R0 = parseRef(raw); let em = R0.emph;
+  if (!R0.type) { // 類型不明：保留原有的粗體、斜體
+    em = []; let i = 0; while (i < cur.length) { if (cur[i][1] || cur[i][2]) { let j = i; while (j < cur.length && (cur[j][1] || cur[j][2])) j++; const q = raw.slice(i, j).trim().replace(/[，。,.]+$/, ''), k = q.length > 1 ? R0.text.indexOf(q) : -1; if (k >= 0) em.push([k, k + q.length]); i = j; } else i++; }
+  }
+  const want = [...R0.text].length === R0.text.length ? R0.text.split('').map((ch, i) => { const e = em.some(([a, b]) => i >= a && i < b), z = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f—…]/.test(ch); return [ch, e && z, e && !z]; }) : null;
+  const same = want && raw.trim() === R0.text, st = same && want.every((w, i) => { const c = cur[i + raw.indexOf(raw.trim())]; return /[\s、，。：:,.()（）\-]/.test(w[0]) || (c[1] === w[1] && c[2] === w[2]); });
+  return { ...R0, raw: raw.trim(), want, same, st, ok: refPlain(p) && !!want && !R0.bad };
+}
+function writeRef(d, p, T) {
+  const pp = kid(p, 'pPr'), keep = [...p.children].filter(c => c === pp || isW(c, 'bookmarkStart') || isW(c, 'bookmarkEnd')); p.replaceChildren(...keep); let x = '', i = 0; const w = T.want;
+  while (i < w.length) { let j = i, s = ''; while (j < w.length && w[j][1] === w[i][1] && w[j][2] === w[i][2]) s += w[j++][0]; const B = w[i][1] ? 1 : 0, I = w[i][2] ? 1 : 0; x += `<w:r><w:rPr>${FONTS}<w:b w:val="${B}"/><w:bCs w:val="${B}"/><w:i w:val="${I}"/><w:iCs w:val="${I}"/><w:color w:val="000000"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:u w:val="none"/></w:rPr><w:t xml:space="preserve">${xesc(s)}</w:t></w:r>`; i = j; }
+  frag(p.ownerDocument, x).forEach(n => p.appendChild(n));
+}
+let zhCol; try { zhCol = new Intl.Collator('zh-Hant-u-co-stroke'); } catch (e) { zhCol = new Intl.Collator('zh-Hant'); }
+const refSort = (a, b) => (b.zhA - a.zhA) || (a.zhA ? zhCol.compare(a.who, b.who) : a.who.localeCompare(b.who, 'en', { sensitivity: 'base' })) || String(a.year).localeCompare(String(b.year));
+/* 依標題分組；回傳每組目前順序與應有順序 */
+function refGroups(B) {
+  const G = []; let g = null; for (const b of B) { if (b.kind === 'refhead') { g = { head: b, list: [] }; G.push(g); } else if (b.kind === 'ref') { if (!g) { g = { head: null, list: [] }; G.push(g); } const r = parseRef(b.text); g.list.push({ b, who: r.who || b.text, year: r.year || '', zhA: new RegExp(`^[${CJ}]`).test(b.text.trim()) ? 1 : 0, zh: r.zh, bad: r.bad }); } else if (b.kind !== 'blank' && g) g = null; }
+  for (const x of G) x.sorted = x.list.some(r => r.bad) ? x.list : [...x.list].sort(refSort); return G;
 }
 
 /* ---------- 封面 ---------- */
@@ -392,7 +513,7 @@ function blanksWanted(p, n, M) { // 兩個區塊之間應有幾個空行；null 
 const mergeable = b => b.kind === 'blank' && !sectOf(b.el);
 
 /* ---------- 檢查 ---------- */
-function check(d, mode) {
+function check(d, mode, opt = {}) {
   const M = MODES[mode], B = classify(d), F = new Map(), cov = parseCover(B);
   const add = (id, cat, title, fix, text, now, want) => { if (!F.has(id)) F.set(id, { id, cat, title, fix, hits: [] }); F.get(id).hits.push({ text: (text || '').replace(/\s+/g, ' ').slice(0, 60), now, want }); };
   /* 封面 */
@@ -476,7 +597,7 @@ function check(d, mode) {
     if (b.kind === 'item') { const L = b.auto ? null : itemLabel(b), at1 = b.auto && b.lv === 1 && !/^（\d+）$/.test(b.L.text); if ((L && L[1] !== L[2]) || at1) add('n-item', '編號', '條列符號寫成（1）、A.、a.、(a)', 'auto', b.full, at1 ? b.L.text : L[2].trim(), at1 ? '（1）' : L[1]); }
     if (b.kind === 'list') add('n-list', '編號', '條列符號不在規定的四層之內，請改用（1）、A.、a.、(a)', 'user', b.full, b.L && b.L.bullet ? '項目符號' : (b.full.match(R.odd) || [b.L ? b.L.text : ''])[0], '依層級改寫');
   });
-  content(B, add); if (d.hasComments) add('x-cm', '其他', '文件裡還有註解，繳交前請處理', 'user', '註解', '保留未動', '確認後刪除');
+  content(B, add); refCheck(d, B, add, opt); if (d.hasComments) add('x-cm', '其他', '文件裡還有註解，繳交前請處理', 'user', '註解', '保留未動', '確認後刪除');
   if (all(d.body, 'ins').length || all(d.body, 'del').length) add('x-tr', '其他', '文件裡還有追蹤修訂，請先接受或拒絕', 'user', '追蹤修訂', '保留未動', '到「校閱」處理');
   const list = [...F.values()], O = ['封面', '版面', '結構', '字型', '段落', '空行', '編號', '圖表', '參考文獻', '其他']; list.sort((a, b) => O.indexOf(a.cat) - O.indexOf(b.cat));
   return { B, cov, list, secs };
@@ -503,22 +624,29 @@ function content(B, add) {
   const caps = new Set(B.filter(b => /^cap/.test(b.kind)).map(b => (b.kind === 'capT' ? '表' : '圖') + b.a + '.' + b.n)); B.forEach(b => b.capIn && caps.add(b.capIn));
   for (const m of new Set([...prose.matchAll(/(表|圖)\s*(\d+)\s*[.．\-－–—]\s*(\d+)/g)].map(m => `${m[1]}${m[2]}.${m[3]}`))) if (!caps.has(m)) add('q-dead', '圖表', '內文提到的圖表不存在', 'user', `如${m[0]} ${m.slice(1)}`, '找不到標題', '確認編號');
   /* 文獻 */
-  const refs = B.filter(b => b.kind === 'ref').map(b => { const m = b.text.match(/[（(]\s*((?:19|20)\d{2}|民?\d{2,3})[a-z]?\s*[年,，）)]/); const au = m ? b.text.slice(0, m.index).trim() : ''; return { b, y: m && m[1], who: cjk(au) ? au.split(/[、,，；&及和與]/)[0].trim() : au.split(',')[0].trim(), zh: cjk(b.text) > 3 }; });
-  if (refs.length) {
-    const hd = B.filter(b => b.kind === 'refhead').map(b => b.text).join();
-    if (refs.some(r => r.zh) && refs.some(r => !r.zh) && !(/中文/.test(hd) && /英文|西文|外文/.test(hd))) add('r-head', '參考文獻', '中、英文文獻要分開，標上（1）中文部分、（2）英文部分', 'user', '參考文獻', '未分類', '分為中文與英文');
-    let prev = ''; const src = B.filter(b => b.kind !== 'ref' && b.kind !== 'toc').map(b => b.el.localName === 'tbl' ? b.el.textContent : b.full).join('\n');
-    for (const r of refs) {
-      if (!r.y) { if (r.b.text.length > 8) add('r-year', '參考文獻', '文獻看不出年份，請確認是「作者（年）。題名。」', 'user', r.b.text, '沒有（年）', '補上年份'); continue; }
-      const nm = r.zh ? r.who : r.who.split(' ').pop(); if (nm && !new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + `[^。\\n]{0,40}${r.y}`).test(src)) add('r-un', '參考文獻', '列在參考文獻，但內文沒有引用', 'user', r.b.text, `${r.who}（${r.y}）`, '補引用或刪除');
-      if (!r.zh) { const w = r.who.toLowerCase(); if (prev && w < prev) add('r-abc', '參考文獻', '英文文獻要依作者姓氏字母排序', 'user', r.b.text, `排在 ${prev} 之後`, '調整順序'); prev = w; }
-      const em = runs(r.b.el).some(x => { const p = kid(x, 'rPr'), e = kid(p, r.zh ? 'b' : 'i'); return e && on(at(e, 'val') ?? 'true'); }); if (!em) add('r-em', '參考文獻', '期刊名或書名要標示：中文粗體，英文斜體', 'user', r.b.text, '沒有標示', r.zh ? '粗體' : '斜體');
-    }
-    for (const m of new Set([...prose.matchAll(/[（(]([^（）()\n]{2,120}?(?:19|20)\d{2}[a-z]?)[）)]/g)].flatMap(m => m[1].split(/[；;]/)))) {
-      const q = m.trim().match(/^([^，,、&\d]+?)(?:等人?|\s+et al\.?)?\s*[，,、&].*?((?:19|20)\d{2})/); if (!q) continue; const a = q[1].trim(); if (/^(西元|民國|自|如|至)/.test(a) || a.length > 24) continue;
-      if (!refs.some(r => r.y === q[2] && (r.who.includes(a) || a.includes(r.who) || r.b.text.includes(a)))) add('r-no', '參考文獻', '內文有引用，但參考文獻沒列', 'user', m.trim(), '清單中找不到', '補進參考文獻');
-    }
+  const refs = B.filter(b => b.kind === 'ref').map(b => { const p = parseRef(b.text), y = (p.year || '').match(/(?:19|20)\d{2}/); return { b, y: y && y[0], raw: p.who || '', who: (p.who || '').split(/[、,，&]/)[0].trim(), zh: p.zh }; });
+  if (!refs.length) return;
+  const src = B.filter(b => b.kind !== 'ref' && b.kind !== 'toc').map(b => b.el.localName === 'tbl' ? b.el.textContent : b.full).join('\n');
+  for (const r of refs) if (r.y && r.who && !new RegExp(r.who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + `[^。\\n]{0,60}${r.y}`).test(src)) add('r-un', '參考文獻', '列在參考文獻，但內文沒有引用', 'user', r.b.text, `${r.who}（${r.y}）`, '補引用或刪除');
+  for (const m of new Set([...prose.matchAll(/[（(]([^（）()\n]{2,160}?(?:19|20)\d{2}[a-z]?)[）)]/g)].flatMap(m => m[1].split(/[；;]/)))) {
+    const c = m.trim(), q = c.match(/^([^，,、&\d]+?)(?:等人?|\s+et al\.?)?\s*[，,、&].*?((?:19|20)\d{2})/); if (!q) continue; const a = q[1].trim(); if (/^(西元|民國|自|如|至|表|圖)/.test(a) || a.length > 24) continue;
+    const names = c.replace(/[，,]\s*(?:19|20)\d{2}.*$/, ''), n = cjk(names) ? names.split(/[、與及&]/).length : /&|, [A-Z][a-z]/.test(names) ? names.replace(/,?\s*&\s*/g, ', ').split(/,\s*/).filter(x => x && !/^[A-Z]\.?$/.test(x)).length : 1;
+    if (n >= 3 && !/等|et al/.test(names)) add('r-3', '參考文獻', '內文引用三位以上作者，只寫第一位', 'user', `（${c}）`, `列了 ${n} 位`, cjk(names) ? `（${a}等，${q[2]}）` : `(${a} et al., ${q[2]})`);
+    if (!refs.some(r => r.y === q[2] && (r.who && (r.who.includes(a) || a.includes(r.who)) || r.raw.includes(a)))) add('r-no', '參考文獻', '內文有引用，但參考文獻沒列', 'user', c, '清單中找不到', '補進參考文獻');
   }
+}
+/* 參考文獻：依 APA 第七版逐筆比對 */
+function refCheck(d, B, add, opt) {
+  const fx = opt.apa === false ? 'user' : 'auto', C = '參考文獻', G = refGroups(B);
+  for (const b of B) if (b.kind === 'ref') {
+    const T = refTarget(d, b.el); if (!T.raw) continue;
+    if (!T.bad && !T.same) add('r-apa', C, '標點、作者、卷期頁碼、出版地與網址依 APA 第七版改寫', T.ok ? fx : 'user', T.raw, T.raw, T.text);
+    else if (!T.bad && !T.st) add('r-em', C, '書名、刊名與卷號要標示：中文粗體，英文與數字斜體', T.ok ? fx : 'user', T.raw, '標示不正確', T.emph.map(([a, z]) => T.text.slice(a, z)).join('、') || '不標示');
+    for (const m of T.issues) add('ri-' + m, C, m, 'user', T.raw, T.type || '待確認', '請修改原稿');
+  }
+  const flat = G.flatMap(g => g.list), mix = flat.some(x => x.zh) && flat.some(x => !x.zh);
+  if (mix && !G.some(g => g.head)) add('r-head', C, '中、英文文獻分開，標上（1）中文部分、（2）英文部分', fx, '參考文獻', '未分類', '分為中文與英文');
+  else for (const g of G) if (g.sorted.some((x, i) => x !== g.list[i])) add('r-sort', C, '依作者排序：中文按姓氏筆畫，英文按字母', fx, g.head ? g.head.text : '參考文獻', g.list.slice(0, 4).map(x => x.who.split(/[、,]/)[0]).join('、') + '…', g.sorted.slice(0, 4).map(x => x.who.split(/[、,]/)[0]).join('、') + '…');
 }
 function sections(d, B, cov) {
   const out = []; let zone = 'cover'; const hasCover = cov.rows.length > 0;
@@ -651,6 +779,13 @@ async function fixDocx(buf, mode, cover, opt, wmBytes) {
       const nm = '_NkToc' + (++bm), [s, e] = frag(doc, `<w:bookmarkStart w:id="${bm}" w:name="${nm}"/><w:bookmarkEnd w:id="${bm}"/>`); const pp = kid(p, 'pPr'); p.insertBefore(s, pp.nextSibling); p.appendChild(e);
       const tx = wantLabel(b) || (b.key === '附錄' ? textOf(p).trim() : b.key); (b.kind === 'capT' ? tT : b.kind === 'capF' ? tF : toc).push({ nm, tx, lv: b.kind === 'h2' ? 2 : b.kind === 'h3' ? 3 : 1 });
     }
+  }
+  if (opt.apa !== false) {
+    for (const b of B) if (b.kind === 'ref') { const T = refTarget(d, b.el); if (T.ok) { if (!T.same || !T.st) writeRef(d, b.el, T); b.text = b.full = T.text; } }
+    const G = refGroups(B), L = G.flatMap(g => g.list), mix = L.some(x => x.zh) && L.some(x => !x.zh), move = (g, seq) => { if (g.list.some(x => sectOf(x.b.el))) return; const at0 = g.list[0].b.el, mk0 = doc.createComment('x'), i0 = B.indexOf(g.list[0].b); body.insertBefore(mk0, at0); const set = new Set(g.list.map(x => x.b)); for (const x of seq) body.insertBefore(x.b ? x.b.el : x.el, mk0); mk0.remove(); const rest = B.filter(b => !set.has(b)); const k = B.slice(0, i0).filter(b => !set.has(b)).length; rest.splice(k, 0, ...seq.map(x => x.b || x)); B.length = 0; B.push(...rest); };
+    const hd = t => ({ el: node(doc, P(t, { sz: 28, jc: 'left' })), kind: 'refhead', region: '參考文獻', text: t, full: t });
+    if (mix && G.length === 1 && !G[0].head) { const s = [...G[0].list]; const z = s.filter(x => x.zh), e = s.filter(x => !x.zh), o = a => a.some(x => x.bad) ? a : a.sort(refSort); move(G[0], [hd('（1）中文部分'), ...o(z), hd('（2）英文部分'), ...o(e)]); }
+    else for (const g of G) if (g.list.length > 1 && g.sorted.some((x, i) => x !== g.list[i])) move(g, g.sorted);
   }
   for (const [lv, b] of lvls) { // 自動編號：字型與寫法
     let rp = kid(lv, 'rPr'); if (!rp) { rp = lv.ownerDocument.createElementNS(W, 'w:rPr'); lv.appendChild(rp); } for (const n of ['b', 'bCs', 'i', 'iCs', 'color', 'sz', 'szCs', 'u']) kid(rp, n)?.remove(); put(rp, RORD, node(d.num, FONTS));
@@ -811,7 +946,7 @@ async function show() {
 }
 function fit() { const q = 'section.docx,.sheet', s = $('doc').querySelector(q); if (!s) return; $('doc').style.zoom = 1; const w = Math.max(...[...$('doc').querySelectorAll(q)].slice(0, 40).map(x => x.offsetWidth)); $('doc').style.zoom = Math.min(1.1, ($('paper').clientWidth - 24) / w); }
 const row = f => { const d = document.createElement('details'); d.className = 'f'; const s = document.createElement('summary'), mk = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; }; s.append(mk('i', f.cat), mk('b', f.title), mk('span', f.hits.length + ' 處')); d.append(s);
-  d.addEventListener('toggle', () => { if (d.children.length > 1) return; const u = document.createElement('ul'); for (const h of f.hits.slice(0, 40)) { const li = document.createElement('li'), m = mk('small', h.now + ' → '); m.append(mk('em', h.want)); li.append(mk('q', h.text || '（無文字）'), m); u.append(li); } if (f.hits.length > 40) u.append(mk('li', `另有 ${f.hits.length - 40} 處`)); d.append(u); }); return d; };
+  d.addEventListener('toggle', () => { if (d.children.length > 1) return; const u = document.createElement('ul'); for (const h of f.hits.slice(0, 40)) { const li = document.createElement('li'); if (f.id === 'r-apa') { li.append(mk('small', '原文：' + h.now), mk('q', '改為：' + h.want)); u.append(li); continue; } const m = mk('small', h.now + ' → '); m.append(mk('em', h.want)); li.append(mk('q', h.text || '（無文字）'), m); u.append(li); } if (f.hits.length > 40) u.append(mk('li', `另有 ${f.hits.length - 40} 處`)); d.append(u); }); return d; };
 function list() {
   const L = S.res.list, n = k => L.filter(f => f.fix === k).reduce((a, f) => a + f.hits.length, 0); $('n-auto').textContent = n('auto'); $('n-user').textContent = n('user');
   for (const k of ['auto', 'user']) { const x = L.filter(f => f.fix === k).map(row); $('L-' + k).replaceChildren(...(x.length ? x : [Object.assign(document.createElement('p'), { className: 'none', textContent: k === 'auto' ? '格式都符合規定' : '沒有需要確認的項目' })])); }
@@ -821,13 +956,13 @@ async function run(fresh) {
   if (!S.buf) return; const my = S.job = (S.job || 0) + 1; $('save').disabled = true;
   try {
     const d = await openDocx(S.buf); if (fresh) { const B = classify(await openDocx(S.buf)); setMode(guessMode(B)); const c = parseCover(B).f; for (const k of COV) $('c-' + k).value = c[k] ? (k === 'date' ? rocDate(c[k]) : c[k]) : ''; }
-    const res = check(d, S.mode), cv = cover(), miss = res.list.find(f => f.id === 'c-miss');
+    const O = { wm: $('o-wm').checked, punct: $('o-punct').checked, apa: $('o-apa').checked }, res = check(d, S.mode, O), cv = cover(), miss = res.list.find(f => f.id === 'c-miss');
     if (miss) { const nm = { 中文題目: 'zh', 英文題目: 'en', 研究生: 'student', 指導教授: 'advisor', 年月: 'date' }; miss.hits = miss.hits.filter(h => !cv[nm[h.text]]); if (!miss.hits.length) res.list.splice(res.list.indexOf(miss), 1); }
     for (const k of COV) $('c-' + k).classList.toggle('need', !cv[k]);
-    const r = await fixDocx(S.buf, S.mode, cv, { wm: $('o-wm').checked, punct: $('o-punct').checked }, wm); if (my !== S.job) return;
+    const r = await fixDocx(S.buf, S.mode, cv, O, wm); if (my !== S.job) return;
     if (r.done.wide) res.list.push({ id: 'w', cat: '圖表', title: '過寬的圖或表縮到版面內', fix: 'auto', hits: Array.from({ length: r.done.wide }, () => ({ text: '寬度超過 15 公分', now: '超出版面', want: '縮到 15 公分' })) });
     if (r.done.punct) res.list.push({ id: 'pu', cat: '其他', title: '半形標點改為全形', fix: 'auto', hits: Array.from({ length: r.done.punct }, () => ({ text: '中文字之間的標點', now: '半形', want: '全形' })) });
-    const back = check(await openDocx(r.bytes), S.mode).list.filter(f => f.fix === 'auto'); // 修正後複檢
+    const back = check(await openDocx(r.bytes), S.mode, O).list.filter(f => f.fix === 'auto'); // 修正後複檢
     for (const f of back) { const o = res.list.find(x => x.id === f.id); if (o && f.hits.length >= o.hits.length) o.fix = 'user'; else if (!o) res.list.push({ ...f, fix: 'user' }); }
     S.res = res; S.out = r.bytes; S.back = back; $('save').disabled = false; list(); await show();
   } catch (e) { console.error(e); if (my === S.job) { $('busy').hidden = false; $('busy').textContent = ''; say('這份檔案讀不出來。請用 Word 開啟後另存成 .docx 再試一次。', true); } }
@@ -843,7 +978,7 @@ $('file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
 for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') take(e.dataTransfer.files[0]); });
 for (const m of ['plan', 'thesis']) $('m-' + m).onclick = () => { if (S.mode !== m) { setMode(m); say(''); run(); } };
 $('v-new').onclick = () => { S.view = 'new'; press('v-new', 'v-old'); show(); }; $('v-old').onclick = () => { S.view = 'old'; press('v-old', 'v-new'); show(); };
-let tm; $('cover').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 700); }); $('cover').addEventListener('submit', e => e.preventDefault()); $('o-wm').onchange = $('o-punct').onchange = () => run();
+let tm; $('cover').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 700); }); $('cover').addEventListener('submit', e => e.preventDefault()); $('o-wm').onchange = $('o-punct').onchange = $('o-apa').onchange = () => run();
 $('save').onclick = async () => {
   const filename = `${S.name}_格式修正.docx`, data = new Blob([S.out], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   if (dl) { try { await dl.save({ filename, data }); say('已下載。開啟後記得更新目錄。'); } catch (e) { say('下載沒有完成，請再按一次。', true); } return; }
@@ -860,8 +995,10 @@ $('pages').innerHTML = pg('封面', 3, 3, 3, 3, L('<b>南開科技大學</b>', '
  + pg('正文', 4, 2, 2, 4, L('<b>第1章 緒論</b>', '18 號粗體置中，1.5 倍行高，前後段距 5 點，下方空一行', 1, 5.6) + L('1.1 研究背景與動機', '14 號靠左，前面空一行', 0) + L('　　內文首行縮排 2 字。', '', 0) + L('表 1.1 表標題在上', '置中，前面空一行', 1) + L('圖 1.1 圖標題在下', '置中，後面空一行', 1) + L('參考文獻', '單行間距，第二行起縮 2 字', 0), '1、2、3');
 $('tree').innerHTML = [['第1章', '18 號粗體置中', 0], ['1.1', '靠左，14 號', 0], ['1.1.1', '靠左，14 號', 0], ['（1）', '縮 2 字', 2], ['A.', '縮 4 字', 4], ['a.', '縮 6 字', 6], ['(a)', '縮 8 字', 8]].map(([a, b, n]) => `<li style="margin-left:${n * .8}em"><b>${a}</b>${b}</li>`).join('');
 $('diff').innerHTML = [['封面學位', '碩士論文計畫書', '碩士學位論文'], ['封面後空白頁', '無', '一頁'], ['必要部分', '摘要、目錄、各章、參考文獻', '加上誌謝與 ABSTRACT'], ['關鍵詞', '接在摘要後', '粗體，空一行'], ['文獻左縮排', '從版心左側起', '往內縮，對齊「中文部分」']].map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
-const hot = window.claude && window.claude.hot; hot && hot.snapshot && hot.snapshot(() => ({ mode: S.mode, wm: $('o-wm').checked, punct: $('o-punct').checked }));
-const boot = async d => { if (d && d.mode) { $('o-wm').checked = d.wm; $('o-punct').checked = d.punct; } try { S.buf = await makeSample(); await run(true); } catch (e) { console.error(e); $('busy').textContent = '元件載入失敗，請檢查網路後重新整理'; } };
+const em = t => { const r = parseRef(t); let o = '', k = 0; for (const [a, b] of r.emph) { o += xesc(r.text.slice(k, a)); for (const x of r.text.slice(a, b).split(/([\x00-\xff]+)/)) o += /^[\x00-\xff]+$/.test(x) ? `<i>${xesc(x)}</i>` : `<b>${xesc(x)}</b>`; k = b; } return o + xesc(r.text.slice(k)); };
+$('apa').tBodies[0].innerHTML = [['期刊', '林菁（2018）。國小探究式資訊素養融入課程之研究：理論與實踐。教育資料與圖書館學，55(2)，103-137。https://doi.org/10.6120/JoEMLS.201807_55(2).0004.RS.CM', 'Cole, T. W., Han, M.-J., Weathers, W. F., & Joyner, E. (2013). Library marc records into linked open data: Challenges and opportunities. Journal of Library Metadata, 13(2-3), 163-196. https://doi.org/10.1080/19386389.2013.826074'], ['圖書', '林東泰（2008）。大眾傳播理論（增訂三版）。師大書苑。', 'Cohen, L., Manion, L., & Morrison, K. (2007). Research methods in education (6th ed.). Routledge.'], ['專書篇章', '邱子恒（2017）。電子及網路資源描述與詮釋資料概論。在張慧銖（主編），資訊組織（頁 173-200）。Airiti Press。', 'Villazón-Terrazas, B., Vilches-Blázquez, L. M., Corcho, O., & Gómez-Pérez, A. (2011). Methodological guidelines for publishing government linked data. In D. Wood (Ed.), Linking government data (pp. 27-49). Springer.'], ['學位論文', '張衍（2016）。海峽兩岸檔案學教育之沿革與發展研究〔未出版之博士論文〕。國立政治大學圖書資訊與檔案學研究所。', 'Paige, B. E. (2017). Open data portals in northern New England states [Unpublished master’s thesis]. University of British Columbia.'], ['網頁', '洪文琪、陳明俐、紀凱齡、劉瑄儀、莊裕澤（2019年6月20日）。如何避開掠奪性期刊及研討會的陷阱。Research Portal 科技政策觀點。https://doi.org/10.6916/STPIRP.2019-06-20', 'Crotty, D. (2020, March 6). Ritual, process, and social interaction: The world’s oldest surviving video rental store. The Scholarly Kitchen. https://scholarlykitchen.sspnet.org/']].map(([t, a, b]) => `<tr><th>${t}</th><td>${em(a)}</td><td>${em(b)}</td></tr>`).join('');
+const hot = window.claude && window.claude.hot; hot && hot.snapshot && hot.snapshot(() => ({ mode: S.mode, wm: $('o-wm').checked, punct: $('o-punct').checked, apa: $('o-apa').checked }));
+const boot = async d => { if (d && d.mode) { $('o-wm').checked = d.wm; $('o-punct').checked = d.punct; $('o-apa').checked = d.apa !== false; } try { S.buf = await makeSample(); await run(true); } catch (e) { console.error(e); $('busy').textContent = '元件載入失敗，請檢查網路後重新整理'; } };
 hot && hot.ready ? hot.ready(boot) : boot();
 }
 </script></body></html>
