@@ -48,7 +48,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:70
 <p class="hint">從原檔讀出。修改後會重新產生封面。</p></fieldset></form>
 <fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label></fieldset>
 </div>
-<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
+<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 1231-3）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
 </div></main>
 
 <style>
@@ -241,7 +241,30 @@ function labeler(d) {
 }
 
 /* ---------- 辨識每個段落的角色 ---------- */
-const TITLES = [['誌謝', /^(誌謝|致謝|謝誌|謝辭|誌謝辭)$/], ['摘要', /^(中文)?摘要$/], ['ABSTRACT', /^(英文摘要|ABSTRACT)$/i], ['目錄', /^(目錄|目次)$/], ['表目錄', /^(表目錄|表目次|表次)$/], ['圖目錄', /^(圖目錄|圖目次|圖次)$/], ['參考文獻', /^(第[\d一二三四五六七八九十]+章)?(參考文獻|參考書目|引用文獻)$/], ['附錄', /^附錄[一二三四五六七八九十\dA-Z]*.{0,40}$/]];
+const TITLES = [
+  ['誌謝', /^(誌謝|致謝|謝誌|志謝|謝辭|謝詞|誌謝辭|誌謝詞|致謝辭|致謝詞|acknowledge?ments?)$/i],
+  ['ABSTRACT', /^((英文|外文)(論文)?摘要(abstract)?|(論文)?摘要\(?(英文|英)\)?|(english|thesis)?abstract(\(?(英文|english)\)?)?|abstract英文摘要)$/i],
+  ['摘要', /^((中文|碩士|學位|研究|.{0,16}論文)*(論文)?(摘要|提要)(\(?(中文|中)\)?)?(chineseabstract|abstract)?|chineseabstract)$/i],
+  ['目錄', /^(目錄|目次|內容目錄|總目錄|(tableof)?contents)$/i], ['表目錄', /^(表目錄|表目次|表次|表格目錄|附表目錄|listoftables)$/i], ['圖目錄', /^(圖目錄|圖目次|圖次|圖形目錄|附圖目錄|listoffigures)$/i],
+  ['參考文獻', /^(第[\d一二三四五六七八九十]+章)?(參考文獻|參考書目|參考資料|引用文獻|文獻參考|references?|bibliography)$/i], ['附錄', /^附錄[一二三四五六七八九十\dA-Z]*.{0,40}$/]];
+/* 標題比對前先去掉空白、隱形字元、括號、前面的編號與後面的冒號 */
+const bare = t => t.normalize('NFKC').replace(/[\s\u3000\u200b-\u200f\u2060\ufeff\u00ad]/g, '').replace(/[【】\[\]〔〕《》「」『』<>〈〉*＊]/g, '').replace(/^([壹貳參肆伍陸柒捌玖拾一二三四五六七八九十]{1,3}[、.]|\([一二三四五六七八九十\d]{1,2}\)|[\dIVXivx]{1,4}[、.])/, '').replace(/[::.。、\-—_]+$/, '');
+const titleKey = t => { const f = bare(t); if (!f || f.length >= 60) return null; const k = TITLES.find(([, re]) => re.test(f)); return k ? k[0] : null; };
+const FRONT = /^(誌謝|摘要|ABSTRACT|目錄|表目錄|圖目錄)$/;
+/* 把藏在表格、文字方塊，或與內文同一段的標題拆成獨立段落 */
+function freeTitles(d) {
+  const body = d.body, E = [...body.children]; let end = E.findIndex(e => { if (!isW(e, 'p')) return false; const t = textOf(e).trim(); return R.ch.test(t) && t.length < 45 && !R.tocEnd.test(t); }); if (end < 0) end = E.length;
+  for (let e of E.slice(0, end)) {
+    if (isW(e, 'tbl')) { const c = all(e, 'tc'), ps = all(e, 'p').filter(p => textOf(p).trim()); if (ps.length && titleKey(textOf(ps[0])) && (c.length === 1 || ps.length === 1)) { for (const p of c.length === 1 ? kids(c[0], 'p') : ps) body.insertBefore(p, e); e.remove(); } continue; }
+    if (!isW(e, 'p')) continue;
+    if (!textOf(e).trim()) { const bx = all(e, 'txbxContent')[0]; if (bx && !/<(a:blip|v:imagedata)/.test(new XMLSerializer().serializeToString(e))) { const ps = kids(bx, 'p').filter(p => textOf(p).trim()); if (ps.length && titleKey(textOf(ps[0]))) { for (const p of ps) body.insertBefore(p, e); if (sectOf(e) || hasPageBr(e)) { for (const r of runs(e)) if (hasPic(r)) r.remove(); } else e.remove(); } } continue; }
+    if (hasPic(e) || own(e, 'fldChar').length) continue;
+    const t = textOf(e), nl = t.replace(/^\s+/, m => m.replace(/\n/g, ' ')).indexOf('\n'); let cut = -1;
+    if (nl > 0 && t.slice(nl).trim() && FRONT.test(titleKey(t.slice(0, nl)) || '')) cut = nl;
+    else { const m = t.match(/^[\s\u3000]*[【\[(（]?(?:中文|英文|論文)?(?:摘\s*要|abstract)[】\])）]?\s*[:：]?\s*(?=\S)/i); if (m && t.trim().length > 20 && (/[:：】\]]\s*$/.test(m[0]) || /[\s\u3000]{1,}$/.test(m[0]))) cut = m[0].length; }
+    if (cut > 0) { const a = e.cloneNode(true); for (const n of ['bookmarkStart', 'bookmarkEnd']) own(a, n).forEach(x => x.remove()); sectOf(a)?.remove(); body.insertBefore(a, e); splice(a, cut, t.length, ''); let c = cut; while (/\s/.test(t[c] || '')) c++; splice(e, 0, c, ''); own(e, 'br').filter(b => at(b, 'type') === 'page').forEach(b => b.remove()); }
+  }
+}
 const NUMC = '[\\d０-９一二三四五六七八九十]+';
 const R = {
   ch: new RegExp(`^第\\s*(${NUMC})\\s*章[\\s、.：:]*`), sec: new RegExp(`^第\\s*(${NUMC})\\s*節[\\s、.：:]*`),
@@ -256,6 +279,7 @@ const R = {
 function classify(d) {
   // 拆掉包住目錄的內容控制項
   for (let s; (s = [...d.body.children].find(e => isW(e, 'sdt')));) { const c = kid(s, 'sdtContent'); while (c && c.firstChild) d.body.insertBefore(c.firstChild, s); s.remove(); }
+  freeTitles(d);
   const B = [], lab = labeler(d); let region = 'cover', refs = false, chap = 0;
   for (const el of [...d.body.children]) {
     if (isW(el, 'tbl')) { all(el, 'p').forEach(lab); B.push({ el, kind: region === 'cover' ? 'cover' : 'table', region, text: '' }); continue; }
@@ -267,11 +291,11 @@ function classify(d) {
     const isToc = /^(toc \d|table of figures|目錄 \d|圖表目錄)$/.test(sn) || (/^目錄$|^表目錄$|^圖目錄$/.test(region) && typed && R.tocEnd.test(typed)) || (typed.includes('\t') && /\t\s*([ivxlc]+|\d{1,3})\s*$/i.test(typed) && (R.ch.test(typed) || R.sub.test(typed) || R.cap.test(typed)));
     if (isToc) { b.kind = 'toc'; continue; }
     if (!flat && !b.pic && !hasMath(el)) { b.kind = 'blank'; b.region = region; continue; }
-    let k = flat.length < 60 && TITLES.find(([, re]) => re.test(flat));
+    let k = titleKey(typed) || titleKey(t); if (k) { const exact = TITLES.some(([n]) => n === flat); if (FRONT.test(k) && !exact && region === 'body') k = null; } k = k && [k];
     if (k && k[0] === '附錄' && (/[。，；]$/.test(flat) || (region !== '參考文獻' && region !== '附錄'))) k = null;
     if (k) { region = k[0]; refs = region === '參考文獻'; Object.assign(b, { kind: 'title', key: k[0], region }); continue; }
     if (region === '附錄') { b.kind = 'appx'; continue; }
-    let m = t.match(R.ch);
+    let m = t.match(R.ch); const big = !m && !auto && typed.match(/^([壹貳參肆伍陸柒捌玖拾]{1,2})[\s、.．]+/); if (big && R.stdCh.test(typed.slice(big[0].length).replace(/\s/g, ''))) { m = big; b.pre = /^[壹貳參肆伍陸柒捌玖拾]{1,2}[\s、.．]+/; }
     if ((m && flat.length < 45 && !/[。，；]$/.test(flat) && toNum(m[1])) || (h1 && !m && R.stdCh.test(flat))) {
       region = 'body'; refs = false; chap = m ? toNum(m[1]) : chap + 1; Object.assign(b, { kind: 'chapter', region, n: chap, seen: m ? m[1] : '', noNum: !m, name: m ? t.slice(m[0].length).replace(/\s+/g, ' ').trim() : typed }); continue;
     }
@@ -610,7 +634,7 @@ async function fixDocx(buf, mode, cover, opt, wmBytes) {
     if (b.lead && b.kind !== 'math') splice(p, 0, b.lead, '');
     if (b.L) { x.num = { id: b.L.id, il: b.L.il }; if (!b.L.bullet) lvls.set(b.L.lv, b); } else x.num = 'none';
     const relabel = (re, s) => { const m = textOf(p).match(re); if (m && m[0] !== s) { unlinkFields(p); splice(p, 0, m[0].length, s); } };
-    if (b.kind === 'chapter') { if (b.noNum && !b.auto) splice(p, 0, 0, `第${b.n}章 `); else if (!b.auto) relabel(R.ch, `第${b.n}章 `); }
+    if (b.kind === 'chapter') { if (b.noNum && !b.auto) splice(p, 0, 0, `第${b.n}章 `); else if (!b.auto) relabel(b.pre || R.ch, `第${b.n}章 `); }
     if ((b.kind === 'h2' || b.kind === 'h3') && !b.auto) relabel(b.fromSec ? R.sec : R.sub, b.kind === 'h2' ? `${b.p[0]}.${b.p[1]} ` : `${b.p.join('.')} `);
     if (/^cap/.test(b.kind)) { if (b.auto) { splice(p, 0, 0, `${b.kind === 'capT' ? '表' : '圖'} ${b.a}.${b.n} `); x.num = 'none'; lvls.delete(b.L.lv); } else relabel(R.cap, `${b.kind === 'capT' ? '表' : '圖'} ${b.a}.${b.n} `); }
     if (b.kind === 'item' && !b.auto) { const L = itemLabel(b); if (L) relabel([0, R.i1, R.i2, R.i3, R.i4][b.lv], L[1]); }
