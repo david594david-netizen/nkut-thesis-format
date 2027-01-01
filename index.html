@@ -29,10 +29,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 </style>
 <nav class="band menu" aria-label="選單"><div class="in"><a href="#top" aria-current="page">論文格式修正</a><a class="go" id="go-menu" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">學位口試申請文件</a><a href="#guide" id="go-guide">操作教學</a></div></nav>
 <style>
-.flow{background:var(--soft);padding-block:12px}.flow ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:6px 10px;font-weight:700}.flow li+li::before{content:"→";margin-inline-end:10px;color:var(--redt)}
+.order{background:var(--soft);padding-block:12px}.order ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:6px 10px;font-weight:700}.order li+li::before{content:"→";margin-inline-end:10px;color:var(--redt)}
 dialog{border:0;border-radius:10px;padding:26px;max-width:min(480px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:24px;margin-bottom:10px}dialog .acts{margin-top:20px}dialog a.btn,.step a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.step a.main{color:#fff}
 </style>
-<div class="band flow"><ol class="in" aria-label="作業順序"><li>先修正論文格式</li><li>再填學位口試申請文件</li><li>完成後交給系辦助理</li></ol></div>
+<div class="band order"><ol class="in" aria-label="作業順序"><li>先修正論文格式</li><li>再填學位口試申請文件</li><li>完成後交給系辦助理</li></ol></div>
 <dialog id="first" aria-labelledby="first-h"><h2 id="first-h">請先完成論文格式修正</h2><p id="first-p"></p><div class="acts"><button class="btn main" id="first-back">回去完成</button><a class="btn" id="go-anyway" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">已經完成，直接前往</a></div></dialog>
 
 <style>
@@ -43,7 +43,7 @@ dialog{border:0;border-radius:10px;padding:26px;max-width:min(480px,calc(100vw -
 .acts{display:flex;gap:10px;flex-wrap:wrap}.acts .main{flex:1 1 200px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:700;padding:0;margin-bottom:8px}.fld{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:8px;font-size:15px}.fld input{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}.fld input.need{border:2px solid var(--redt)}.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--red);flex:none}
 .view{background:var(--desk);border-radius:8px;overflow:hidden}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px;justify-content:space-between}.bar .seg{background:var(--bg)}
-#paper{height:min(78vh,860px);overflow:auto;padding:0 12px 12px;position:relative}#paper .docx-wrapper{background:none;padding:0;align-items:center}#paper section.docx{box-shadow:0 2px 10px #0003;margin:0 0 16px;color:#000;background:#fff;overflow:hidden}#pages2{display:grid;gap:16px;justify-content:center}.sheet{position:relative;background:#fff;color:#000;box-shadow:0 2px 10px #0003;overflow:hidden}.sheet .wm{position:absolute;left:50%;top:50%;width:9.36cm;height:9.36cm;transform:translate(-50%,-50%)}.sheet .flow{position:absolute;overflow:hidden}.sheet .no{position:absolute;bottom:1.27cm;text-align:center;font:10pt/1.2 "Times New Roman",serif}.tocl{display:flex;gap:4px;align-items:baseline}.tocl i{flex:1;border-bottom:1.5px dotted #000;transform:translateY(-.25em)}
+#paper{height:min(78vh,860px);overflow:auto;padding:0 12px 12px;position:relative}#paper .docx-wrapper{background:none;padding:0;align-items:center}#paper section.docx{box-shadow:0 2px 10px #0003;margin:0 0 16px;color:#000;background:#fff;overflow:hidden}#pages2{display:grid;gap:16px;justify-content:center;justify-items:center}.sheet{position:relative;background:#fff;color:#000;box-shadow:0 2px 10px #0003;overflow:hidden}.sheet .wm{position:absolute;left:50%;top:50%;width:9.36cm;height:9.36cm;transform:translate(-50%,-50%)}.sheet .flow{position:absolute;overflow:hidden}.sheet .no{position:absolute;bottom:1.27cm;text-align:center;font:10pt/1.2 "Times New Roman",serif}.tocl{display:flex;gap:4px;align-items:baseline}.tocl i{flex:1;border-bottom:1.5px dotted #000;transform:translateY(-.25em)}
 #busy{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;background:var(--desk)}
 @media(max-width:900px){.work .in{grid-template-columns:minmax(0,1fr)}#paper{height:70vh}}
 </style>
@@ -58,7 +58,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:70
 <p class="hint">從原檔讀出。修改後會重新產生封面。</p><p class="hint">研究生、指導教授與中英文題目，會自動帶入<a class="go" id="go-cover" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">學位口試申請文件</a>。</p></fieldset></form>
 <fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-en" checked>英文內容改用半形標點</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label><label class="chk"><input type="checkbox" id="o-apa" checked>依 APA 第七版修正參考文獻並排序</label></fieldset>
 </div>
-<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 0101-2）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
+<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 0101-3）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
 </div></main>
 
 <style>
@@ -518,7 +518,7 @@ function parseCover(B) {
     if (b.el.localName !== 'p') continue; const t = b.text.replace(/[\s\u3000]+/g, ' ').trim(), s = t.replace(/ /g, ''); if (!s) continue; let m, k;
     if (/中華民國.*年.*月/.test(s)) { f.date = t; k = 'date'; }
     else if ((m = s.match(/^(?:研究生|學生)(?:姓名)?[:：]?(.*?)(撰)?$/))) { f.student = m[1]; k = 'student'; }
-    else if ((m = s.match(/^(?:共同)?指導(?:教授|老師)[:：]?(.*)$/))) { f.advisor += (f.advisor ? '、' : '') + m[1]; k = 'advisor'; }
+    else if ((m = s.match(/^(?:共同)?指導(?:教授|老師)[:：]?(.*)$/))) { { const tl = t.match(/\s(副教授|助理教授|教授|講師|博士|老師)\s*$/); f.advisor += (f.advisor ? '、' : '') + (tl && m[1].endsWith(tl[1]) ? m[1].slice(0, -tl[1].length) + ' ' + tl[1] : m[1]); } k = 'advisor'; }
     else if (/^南開(科技大學)?/.test(s) && s.length < 26 && !/研究$/.test(s)) k = 'school';
     else if (/^碩士|計[畫劃]書$|^(學位)?論文$/.test(s)) { f.degree = s; k = 'degree'; }
     else if (/(系|所|班|學程)$/.test(s) && s.length < 30) k = 'dept';
