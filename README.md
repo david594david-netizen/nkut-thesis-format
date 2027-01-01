@@ -8,6 +8,12 @@
 
 使用網址：https://david594david-netizen.github.io/nkut-thesis-format/
 
+## 作業順序
+
+1. 先在本系統修正論文格式。
+2. 再填[學位口試申請文件](https://david594david-netizen.github.io/nkut-defense-forms/)，姓名、指導教授與中英文題目會自動帶入。
+3. 完成後交給系辦助理。
+
 ## 使用步驟
 
 1. 開啟網頁，選擇或拖曳 .docx 檔。舊的 .doc 檔請先用 Word 另存成 .docx。

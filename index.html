@@ -27,7 +27,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 <style>
 .menu{background:#9c1519;color:#fff;padding-block:0}.menu .in{display:flex;flex-wrap:wrap;gap:0 8px}.menu a{display:flex;align-items:center;min-height:48px;padding:0 16px;color:#fff;text-decoration:none;font-weight:500}.menu a:hover{background:#fff2}.menu a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700}
 </style>
-<nav class="band menu" aria-label="選單"><div class="in"><a href="#top" aria-current="page">論文格式修正</a><a class="go" id="go-menu" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">學位口試申請文件</a></div></nav>
+<nav class="band menu" aria-label="選單"><div class="in"><a href="#top" aria-current="page">論文格式修正</a><a class="go" id="go-menu" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">學位口試申請文件</a><a href="#guide" id="go-guide">操作教學</a></div></nav>
+<style>
+.flow{background:var(--soft);padding-block:12px}.flow ol{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:6px 10px;font-weight:700}.flow li+li::before{content:"→";margin-inline-end:10px;color:var(--redt)}
+dialog{border:0;border-radius:10px;padding:26px;max-width:min(480px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:24px;margin-bottom:10px}dialog .acts{margin-top:20px}dialog a.btn,.step a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.step a.main{color:#fff}
+</style>
+<div class="band flow"><ol class="in" aria-label="作業順序"><li>先修正論文格式</li><li>再填學位口試申請文件</li><li>完成後交給系辦助理</li></ol></div>
+<dialog id="first" aria-labelledby="first-h"><h2 id="first-h">請先完成論文格式修正</h2><p id="first-p"></p><div class="acts"><button class="btn main" id="first-back">回去完成</button><a class="btn" id="go-anyway" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">已經完成，直接前往</a></div></dialog>
 
 <style>
 .work .in{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
@@ -52,7 +58,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:70
 <p class="hint">從原檔讀出。修改後會重新產生封面。</p><p class="hint">研究生、指導教授與中英文題目，會自動帶入<a class="go" id="go-cover" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">學位口試申請文件</a>。</p></fieldset></form>
 <fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-en" checked>英文內容改用半形標點</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label><label class="chk"><input type="checkbox" id="o-apa" checked>依 APA 第七版修正參考文獻並排序</label></fieldset>
 </div>
-<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 0101-1）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
+<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 0101-2）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
 </div></main>
 
 <style>
@@ -62,6 +68,16 @@ details.f{border-bottom:1px solid var(--line)}details.f summary{display:grid;gri
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){details.f summary{grid-template-columns:minmax(0,1fr) auto}details.f summary i{grid-column:1/-1;line-height:1}.f li{padding:0}}
 </style>
 <section class="band res"><div class="in"><h2>檢查結果</h2><div class="two"><div><h3>要您確認</h3><div id="L-user"></div></div><div><h3>已自動修正</h3><div id="L-auto"></div></div></div></div></section>
+
+<style>
+.guide .in{display:grid;gap:24px}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.step{display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--redt);padding-top:14px}.step h3{font:700 22px/1.3 "Noto Serif TC","PMingLiU",serif}.step h3 b{display:block;font:700 15px/1.6 "Noto Sans TC",sans-serif;color:var(--redt)}.step ol{margin:0;padding-inline-start:1.4em;display:grid;gap:9px}.step li::marker{color:var(--redt);font-weight:700}.step .btn{margin-top:auto;align-self:flex-start}.step p{color:var(--mute);font-size:15px}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band guide" id="guide"><div class="in"><div><h2>操作教學</h2><p>請依順序完成。論文格式修正完成後，才填學位口試申請文件。</p></div><div class="steps">
+<div class="step"><h3><b>第一步</b>修正論文格式</h3><ol><li>在本頁上傳論文的 .docx 檔。舊的 .doc 檔先用 Word 另存成 .docx。</li><li>確認上方的文件類型是「論文計畫書」還是「碩士論文」。</li><li>核對「封面資料」：中英文題目、研究生、指導教授。口試表單會用到這些資料。</li><li>查看「要您確認」的項目，在 Word 原稿改好後重新上傳。</li><li>按「下載修正後 Word 檔」。用 Word 開啟，按 Ctrl+A 再按 F9 更新目錄。</li><li>從頭到尾看過一次，請指導教授確認。</li></ol><a class="btn main" href="#top">開始修正論文</a></div>
+<div class="step"><h3><b>第二步</b>填寫學位口試申請文件</h3><ol><li>回到本頁，點選單的「學位口試申請文件」。姓名、指導教授與中英文題目會自動帶入。</li><li>核對帶入的資料，再填學號、班別、日期與口試委員。</li><li>依目前階段勾選表單：計畫書審查、申請口試、口試當天、口試通過後。</li><li>查看表單旁的「缺幾項」，能填的先補齊。</li><li>按「下載合併 Word 檔」，列印後請老師與委員親筆簽章。</li></ol><a class="btn main go" id="go-guide2" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">前往填寫申請文件</a></div>
+<div class="step"><h3><b>第三步</b>交給系辦助理</h3><ol><li>確認論文已使用修正後的版本。</li><li>確認表單的姓名、學號、題目與論文封面一致。</li><li>確認該階段需要的簽章都已完成。</li><li>將文件交給系辦助理。</li></ol><p>繳交份數與期限，以系辦助理的說明為準。</p></div>
+</div></div></section>
 
 <style>
 .rule .in{display:grid;gap:28px}.pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
@@ -1022,7 +1038,7 @@ async function take(f) {
   if (!f) return; say('');
   if (/\.doc$/i.test(f.name)) return say('這是舊版 .doc 檔。請用 Word 開啟，另存為 .docx 後再上傳。', true);
   if (!/\.docx$/i.test(f.name)) return say('請上傳 Word 的 .docx 檔。PDF 無法還原成可編輯的格式。', true);
-  S = { ...S, buf: new Uint8Array(await f.arrayBuffer()), name: f.name.replace(/\.docx$/i, ''), out: null, demo: false, view: 'new' }; press('v-new', 'v-old'); $('fname').textContent = f.name;
+  S = { ...S, buf: new Uint8Array(await f.arrayBuffer()), name: f.name.replace(/\.docx$/i, ''), out: null, demo: false, saved: false, view: 'new' }; press('v-new', 'v-old'); $('fname').textContent = f.name;
   await run(true); if (S.out) say(`已讀取，判斷為「${MODES[S.mode].name}」。若不對，請在上方切換。`);
 }
 /* 帶資料到「學位口試申請文件」：同網站經由瀏覽器儲存傳遞，其他位置放在網址 # 後（不會送到伺服器） */
@@ -1035,7 +1051,10 @@ const carry = e => {
   try { if (location.origin !== new URL(DF).origin) throw 0; localStorage.setItem('nkut-thesis-to-defense', JSON.stringify({ ...v, t: Date.now() })); }
   catch (x) { a.href = DF + '#in-' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 };
-for (const a of document.querySelectorAll('.go')) for (const t of ['click', 'auxclick']) a.addEventListener(t, carry);
+/* 順序提醒：這次還沒下載修正後論文就前往，先提示一次 */
+const gate = e => { if (S.saved || e.currentTarget.id === 'go-anyway') { carry(e); $('first').close(); return; } e.preventDefault(); $('first-p').textContent = S.demo ? '您還沒有上傳論文。完成格式修正後，姓名、指導教授與中英文題目會自動帶入申請文件。' : '您還沒有下載修正後的論文。請先處理「要您確認」的項目，並下載修正後的 Word 檔。'; $('first').showModal(); };
+for (const a of [...document.querySelectorAll('.go'), $('go-anyway')]) for (const t of ['click', 'auxclick']) a.addEventListener(t, gate);
+$('first-back').onclick = () => { $('first').close(); $('drop').scrollIntoView({ block: 'center' }); };
 $('file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
 for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') take(e.dataTransfer.files[0]); });
 for (const m of ['plan', 'thesis']) $('m-' + m).onclick = () => { if (S.mode !== m) { setMode(m); say(''); run(); } };
@@ -1043,9 +1062,9 @@ $('v-new').onclick = () => { S.view = 'new'; press('v-new', 'v-old'); show(); };
 let tm; $('cover').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 700); }); $('cover').addEventListener('submit', e => e.preventDefault()); $('o-wm').onchange = $('o-en').onchange = $('o-punct').onchange = $('o-apa').onchange = () => run();
 $('save').onclick = async () => {
   const filename = `${S.name}_格式修正.docx`, data = new Blob([S.out], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-  if (dl) { try { await dl.save({ filename, data }); say('已下載。開啟後記得更新目錄。'); } catch (e) { say('下載沒有完成，請再按一次。', true); } return; }
+  if (dl) { try { await dl.save({ filename, data }); S.saved = !S.demo; say('已下載。開啟後記得更新目錄。確認論文無誤後，再填「學位口試申請文件」。'); } catch (e) { say('下載沒有完成，請再按一次。', true); } return; }
   if (inClaude) return say('這個檢視方式不開放下載。請改用學校網站上的版本。', true);
-  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say('已下載。開啟後記得更新目錄。');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); S.saved = !S.demo; say('已下載。開啟後記得更新目錄。確認論文無誤後，再填「學位口試申請文件」。');
 };
 $('copy').onclick = async () => { if (!S.res) return; const g = k => S.res.list.filter(f => f.fix === k).map(f => `【${f.cat}】${f.title}（${f.hits.length} 處）\n` + f.hits.slice(0, 20).map(h => `　${h.text}：${h.now} → ${h.want}`).join('\n')).join('\n'); try { await navigator.clipboard.writeText(`${S.name}　${MODES[S.mode].name}格式檢查報告\n\n要您確認\n${g('user') || '無'}\n\n已自動修正\n${g('auto') || '無'}`); $('copy').textContent = '已複製'; setTimeout(() => $('copy').textContent = '複製檢查報告', 1600); } catch (e) { say('無法複製，請改用滑鼠選取檢查結果。', true); } };
 const ro = new ResizeObserver(fit); ro.observe($('paper'));
