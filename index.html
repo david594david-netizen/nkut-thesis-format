@@ -56,9 +56,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{font-weight:70
 <form id="cover"><fieldset><legend>封面資料</legend>
 <label class="fld">中文題目<input id="c-zh" autocomplete="off"></label><label class="fld">英文題目<input id="c-en" autocomplete="off"></label><label class="fld">研究生<input id="c-student" autocomplete="off"></label><label class="fld">指導教授<input id="c-advisor" autocomplete="off"></label><label class="fld">年月<input id="c-date" autocomplete="off" placeholder="中華民國一一五年十二月"></label>
 <p class="hint">從原檔讀出。修改後會重新產生封面。</p><p class="hint">研究生、指導教授與中英文題目，會自動帶入<a class="go" id="go-cover" href="https://david594david-netizen.github.io/nkut-defense-forms/" target="_blank" rel="noopener">學位口試申請文件</a>。</p></fieldset></form>
-<fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-en" checked>英文內容改用半形標點</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label><label class="chk"><input type="checkbox" id="o-apa" checked>依 APA 第七版修正參考文獻並排序</label></fieldset>
+<fieldset><legend>選項</legend><label class="chk"><input type="checkbox" id="o-wm" checked>加上系徽浮水印</label><label class="chk"><input type="checkbox" id="o-en" checked>英文內容改用半形標點</label><label class="chk"><input type="checkbox" id="o-cap" checked>內文英文與 Keywords 字首大寫</label><label class="chk"><input type="checkbox" id="o-punct">中文句子裡的半形標點改為全形</label><label class="chk"><input type="checkbox" id="o-apa" checked>依 APA 第七版修正參考文獻並排序</label></fieldset>
 </div>
-<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 0101-3）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
+<div class="view"><div class="bar"><span class="seg" role="group" aria-label="預覽版本"><button id="v-new" aria-pressed="true">修正後</button><button id="v-old" aria-pressed="false">原稿</button></span><span class="hint">預覽供比對，分頁以 Word 開啟為準（版本 0101-4）</span></div><div id="paper" tabindex="0" aria-label="文件預覽"><div id="busy">載入中…</div><div id="doc"></div></div></div>
 </div></main>
 
 <style>
@@ -384,6 +384,34 @@ const applyE = (s, E) => { for (const [a, b, t] of [...E].reverse()) s = s.slice
 const enPunct = s => applyE(s, enEdits(s));
 const enParas = b => b.kind === 'table' ? all(b.el, 'p') : /^(body|item|list|coded|kw|note|h2|h3|chapter|capT|capF|figure)$/.test(b.kind) ? [b.el] : [];
 
+/* ---------- 英文字首大寫 ----------
+   內文（中文段落裡的英文）：每個字的字首大寫；冠詞、介系詞、連接詞維持原樣，整句英文不改。
+   Keywords：每個關鍵詞的第一個字母大寫。 */
+const LOW = new Set('a an the of in on at to by for from with as into onto over under about between among through during before after above below against within without toward towards upon via per than since until across along around behind beyond near off out up down and or but nor so yet vs et al etc pp vol ed eds no cf ibid'.split(' '));
+const UNIT = new Set('mm cm km kg mg ml dl kcal bpm min max sec hr hrs log ln sin cos tan df ns sd se ci www com org doi http https'.split(' '));
+const VERB = /\b(is|are|was|were|be|been|has|have|had|that|which|who|will|would|can|could|should|may|might|must|does|did|do|it|they|we|i)\b/i;
+function capEdits(s) {
+  const Z = /[\u3400-\u9fff\uf900-\ufaff]/g, nC = (s.match(Z) || []).length, nL = (s.match(/[A-Za-z]/g) || []).length, E = []; if (!nC || (nL >= 30 && nC / nL < .05)) return E;
+  const off = new Uint8Array(s.length); for (const m of s.matchAll(/(?:https?:\/\/|www\.|doi:)[!-~]+|[\w.+-]+@[\w.-]+|[\w-]+\.(?:com|org|net|tw|edu|gov|docx?|pdf|xlsx?)\b/gi)) off.fill(1, m.index, m.index + m[0].length);
+  for (const k of s.matchAll(/[^\u3400-\u9fff\uf900-\ufaff（）()〔〕\[\]「」『』《》〈〉“”。；、]+/g)) {
+    const ws = k[0].match(/[A-Za-z][A-Za-z'’]*/g) || []; if (ws.length > 12 || (ws.length >= 5 && VERB.test(k[0]))) continue; // 整句英文
+    for (const g of k[0].matchAll(/[A-Za-z][A-Za-z'’\-\/& ]*/g)) { let first = true; const multi = (g[0].match(/[A-Za-z]{2,}/g) || []).length > 1;
+      for (const w of g[0].matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)*/g)) {
+        const i = k.index + g.index + w.index, t = w[0], pv = s[i - 1] || '', nx = s.slice(i + t.length), f = first; first = false;
+        if (off[i] || !/^[a-z]+(?:['’][a-z]+)*$/.test(t) || /[0-9０-９_.]/.test(pv) || /^[0-9_=＝<>＜＞]/.test(nx)) continue;
+        if (t.length === 1 || UNIT.has(t) || (LOW.has(t) && !(f && multi && /^(a|an|the)$/.test(t)))) continue;
+        if (/^(van|von|de|der|den|del|della|di|da|la|le|bin|ibn)$/.test(t) && /^ (?:[a-z]+ )?[A-Z]/.test(nx)) continue; // 姓氏前綴
+        E.push([i, i + 1, s[i].toUpperCase()]);
+      } }
+  } return E;
+}
+function kwEdits(s) { // Keywords：研究生寫的其他字不動
+  const m = s.match(/^[\s\u3000]*(key\s*words?)\s*[:：]/i), E = []; if (!m) return E; const a = s.search(/\S/); if (s[a] === 'k') E.push([a, a + 1, 'K']);
+  for (const w of s.slice(m[0].length).matchAll(/[^,，;；、]+/g)) { const j = w[0].search(/[A-Za-z]/); if (j >= 0 && /^[a-z]+(?![A-Za-z])/.test(w[0].slice(j)) && !/\d/.test(w[0][j - 1] || '')) { const i = m[0].length + w.index + j; E.push([i, i + 1, s[i].toUpperCase()]); } } return E;
+}
+const kwRest = s => { const m = s.match(/^[\s\u3000]*key\s*words?\s*[:：]/i); return !m ? [] : s.slice(m[0].length).split(/[,，;；、]/).map(x => x.trim()).filter(x => /^\S+\s.*\b[A-Z][a-z]+/.test(x)); };
+const capOf = b => /^key/i.test(b.text || '') && b.kind === 'kw' ? kwEdits : b.region !== 'ABSTRACT' && /^(body|item|list|coded|h2|h3|chapter|capT|capF)$/.test(b.kind) ? capEdits : null;
+
 /* ---------- APA 第七版參考文獻 ----------
    parseRef(原文) → { zh, type, text, emph:[[起,迄]…], issues:[…] }
    emph 是要標示的範圍：中文字粗體，英文與數字斜體。 */
@@ -659,9 +687,12 @@ function check(d, mode, opt = {}) {
   });
   for (const b of B) for (const p of enParas(b)) { const t = textOf(p), E = enEdits(t); if (!E.length) continue; const n = applyE(t, E), a = Math.max(0, E[0][0] - 24), z = Math.min(t.length, E[Math.min(E.length, 3) - 1][1] + 24); add('n-en', '標點', '英文內容用半形標點與半形英數字', opt.en === false ? 'user' : 'auto', t, (a ? '…' : '') + t.slice(a, z), (a ? '…' : '') + applyE(t.slice(0, z), E.filter(x => x[1] <= z)).slice(a)); }
   if (cov.f.en && enPunct(cov.f.en) !== cov.f.en) add('n-en', '標點', '英文內容用半形標點與半形英數字', opt.en === false ? 'user' : 'auto', cov.f.en, cov.f.en, enPunct(cov.f.en));
+  for (const b of B) { const f = capOf(b); if (!f) continue; const t = textOf(b.el), E = f(t), kw = f === kwEdits;
+    if (E.length) { const a = Math.max(0, E[0][0] - 20), z = Math.min(t.length, E[Math.min(E.length, 6) - 1][1] + 24), n = applyE(t, E); add(kw ? 'cap-kw' : 'cap-in', '大小寫', kw ? 'Keywords 每個關鍵詞的第一個字母大寫' : '內文的英文每個字字首大寫（冠詞、介系詞、連接詞除外）', opt.cap === false ? 'user' : 'auto', t, (a ? '…' : '') + t.slice(a, z), (a ? '…' : '') + n.slice(a, z)); }
+    if (kw) for (const x of kwRest(t)) add('cap-rest', '大小寫', 'Keywords 除了第一個字母與專有名詞，其餘小寫，請確認', 'user', x, x, '不是專有名詞就改小寫'); }
   content(B, add); refCheck(d, B, add, opt); if (d.hasComments) add('x-cm', '其他', '文件裡還有註解，繳交前請處理', 'user', '註解', '保留未動', '確認後刪除');
   if (all(d.body, 'ins').length || all(d.body, 'del').length) add('x-tr', '其他', '文件裡還有追蹤修訂，請先接受或拒絕', 'user', '追蹤修訂', '保留未動', '到「校閱」處理');
-  const list = [...F.values()], O = ['封面', '版面', '結構', '字型', '段落', '空行', '編號', '標點', '圖表', '參考文獻', '其他']; list.sort((a, b) => O.indexOf(a.cat) - O.indexOf(b.cat));
+  const list = [...F.values()], O = ['封面', '版面', '結構', '字型', '段落', '空行', '編號', '標點', '大小寫', '圖表', '參考文獻', '其他']; list.sort((a, b) => O.indexOf(a.cat) - O.indexOf(b.cat));
   return { B, cov, list, secs };
 }
 const pt = v => `${+(v / 20).toFixed(1)} 點`;
@@ -809,6 +840,9 @@ async function fixDocx(buf, mode, cover, opt, wmBytes) {
     for (const [a, z, x] of [...E].reverse()) splice(p, a, z, x);
     if (b.kind !== 'table') { const f = textOf(p); b.lead = f.match(/^[\s\u3000]*/)[0].length; b.text = f.trim(); if (!b.auto) b.full = b.text; if (b.name) b.name = enPunct(b.name); done.en = (done.en || 0) + 1; }
   }
+  if (opt.cap !== false) for (const b of B) { const f = capOf(b); if (!f) continue; const E = f(textOf(b.el)); if (!E.length) continue;
+    if (/^(cap|h2|h3|chapter)/.test(b.kind)) unlinkFields(b.el); for (const [a, z, x] of [...E].reverse()) splice(b.el, a, z, x);
+    b.text = textOf(b.el).trim(); if (!b.auto) b.full = b.text; if (b.name) b.name = applyE(b.name, capEdits(b.name)); }
   /* 3 編號、字型、段落 */
   let bm = 9000; const toc = [], tT = [], tF = [], lvls = new Map();
   for (const b of B) {
@@ -1013,7 +1047,7 @@ async function show() {
 }
 function fit() { const q = 'section.docx,.sheet', s = $('doc').querySelector(q); if (!s) return; $('doc').style.zoom = 1; const w = Math.max(...[...$('doc').querySelectorAll(q)].slice(0, 40).map(x => x.offsetWidth)); $('doc').style.zoom = Math.min(1.1, ($('paper').clientWidth - 24) / w); }
 const row = f => { const d = document.createElement('details'); d.className = 'f'; const s = document.createElement('summary'), mk = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; }; s.append(mk('i', f.cat), mk('b', f.title), mk('span', f.hits.length + ' 處')); d.append(s);
-  d.addEventListener('toggle', () => { if (d.children.length > 1) return; const u = document.createElement('ul'); for (const h of f.hits.slice(0, 40)) { const li = document.createElement('li'); if (f.id === 'r-apa' || f.id === 'n-en') { li.append(mk('small', '原文：' + h.now), mk('q', '改為：' + h.want)); u.append(li); continue; } const m = mk('small', h.now + ' → '); m.append(mk('em', h.want)); li.append(mk('q', h.text || '（無文字）'), m); u.append(li); } if (f.hits.length > 40) u.append(mk('li', `另有 ${f.hits.length - 40} 處`)); d.append(u); }); return d; };
+  d.addEventListener('toggle', () => { if (d.children.length > 1) return; const u = document.createElement('ul'); for (const h of f.hits.slice(0, 40)) { const li = document.createElement('li'); if (f.id === 'r-apa' || f.id === 'n-en' || f.id === 'cap-kw' || f.id === 'cap-in') { li.append(mk('small', '原文：' + h.now), mk('q', '改為：' + h.want)); u.append(li); continue; } const m = mk('small', h.now + ' → '); m.append(mk('em', h.want)); li.append(mk('q', h.text || '（無文字）'), m); u.append(li); } if (f.hits.length > 40) u.append(mk('li', `另有 ${f.hits.length - 40} 處`)); d.append(u); }); return d; };
 function list() {
   const L = S.res.list, n = k => L.filter(f => f.fix === k).reduce((a, f) => a + f.hits.length, 0); $('n-auto').textContent = n('auto'); $('n-user').textContent = n('user');
   for (const k of ['auto', 'user']) { const x = L.filter(f => f.fix === k).map(row); $('L-' + k).replaceChildren(...(x.length ? x : [Object.assign(document.createElement('p'), { className: 'none', textContent: k === 'auto' ? '格式都符合規定' : '沒有需要確認的項目' })])); }
@@ -1023,7 +1057,7 @@ async function run(fresh) {
   if (!S.buf) return; const my = S.job = (S.job || 0) + 1; $('save').disabled = true;
   try {
     const d = await openDocx(S.buf); if (fresh) { const B = classify(await openDocx(S.buf)); setMode(guessMode(B)); const c = parseCover(B).f; for (const k of COV) $('c-' + k).value = c[k] ? (k === 'date' ? rocDate(c[k]) : c[k]) : ''; }
-    const O = { wm: $('o-wm').checked, en: $('o-en').checked, punct: $('o-punct').checked, apa: $('o-apa').checked }, res = check(d, S.mode, O), cv = cover(), miss = res.list.find(f => f.id === 'c-miss');
+    const O = { wm: $('o-wm').checked, en: $('o-en').checked, cap: $('o-cap').checked, punct: $('o-punct').checked, apa: $('o-apa').checked }, res = check(d, S.mode, O), cv = cover(), miss = res.list.find(f => f.id === 'c-miss');
     if (miss) { const nm = { 中文題目: 'zh', 英文題目: 'en', 研究生: 'student', 指導教授: 'advisor', 年月: 'date' }; miss.hits = miss.hits.filter(h => !cv[nm[h.text]]); if (!miss.hits.length) res.list.splice(res.list.indexOf(miss), 1); }
     for (const k of COV) $('c-' + k).classList.toggle('need', !cv[k]);
     const r = await fixDocx(S.buf, S.mode, O.en ? { ...cv, en: enPunct(cv.en) } : cv, O, wm); if (my !== S.job) return;
@@ -1059,7 +1093,7 @@ $('file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
 for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') take(e.dataTransfer.files[0]); });
 for (const m of ['plan', 'thesis']) $('m-' + m).onclick = () => { if (S.mode !== m) { setMode(m); say(''); run(); } };
 $('v-new').onclick = () => { S.view = 'new'; press('v-new', 'v-old'); show(); }; $('v-old').onclick = () => { S.view = 'old'; press('v-old', 'v-new'); show(); };
-let tm; $('cover').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 700); }); $('cover').addEventListener('submit', e => e.preventDefault()); $('o-wm').onchange = $('o-en').onchange = $('o-punct').onchange = $('o-apa').onchange = () => run();
+let tm; $('cover').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 700); }); $('cover').addEventListener('submit', e => e.preventDefault()); $('o-wm').onchange = $('o-en').onchange = $('o-cap').onchange = $('o-punct').onchange = $('o-apa').onchange = () => run();
 $('save').onclick = async () => {
   const filename = `${S.name}_格式修正.docx`, data = new Blob([S.out], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   if (dl) { try { await dl.save({ filename, data }); S.saved = !S.demo; say('已下載。開啟後記得更新目錄。確認論文無誤後，再填「學位口試申請文件」。'); } catch (e) { say('下載沒有完成，請再按一次。', true); } return; }
@@ -1072,14 +1106,14 @@ const ro = new ResizeObserver(fit); ro.observe($('paper'));
 const L = (t, n, c = 1, s = 4.6) => `<p class="${c ? 'c' : ''}" style="font-size:max(13px,${s}cqi)">${t}${n ? `<small>${n}</small>` : ''}</p>`;
 const pg = (h, t, r, b, l, body, foot) => `<div class="pg"><h3>${h}</h3><div class="sh"><div class="a" style="top:${t / 29.7 * 100}%;right:${r / 21 * 100}%;bottom:${b / 29.7 * 100}%;left:${l / 21 * 100}%;justify-content:space-between;padding:2%">${body}</div><u style="top:2%;left:50%">上 ${t} 公分</u><u style="bottom:1%;left:12%">下 ${b} 公分</u><u style="left:1%;top:48%;writing-mode:vertical-rl">左 ${l} 公分</u><u style="right:1%;top:48%;writing-mode:vertical-rl">右 ${r} 公分</u>${foot ? `<u style="bottom:1%;left:52%;color:#231a19">${foot}</u>` : ''}</div></div>`;
 $('pages').innerHTML = pg('封面', 3, 3, 3, 3, L('<b>南開科技大學</b>', '30 號粗體，段後 42.55 點', 1, 7) + L('長期照顧與管理系<br>福祉科技與服務管理研究所<br>碩士學位論文', '20 號，段後 70.9 點', 1, 4.8) + L('<b>中文題目</b>', '30 號粗體', 1, 7) + L('<b style="font-family:Times New Roman,serif">English Title</b>', '20 號粗體，與中文題目空一行', 1, 4.8) + L('研 究 生：○○○<br>指導教授：○○○', '20 號，段後 85.05 點', 1, 4.8) + L('中華民國一一五年十二月', '20 號', 1, 4.8))
- + pg('前置頁', 4, 2, 2, 4, L('<b>摘要</b>', '18 號粗體置中，1.5 倍行高，前後段距 5 點，下方空一行', 1, 5.6) + L('　　內文用標楷體，英文與數字用 Times New Roman，英文內容用半形標點。', '14 號，1.5 倍行高，前後段距 5 點', 0) + L('<b>關鍵詞：居家照顧、留任意願</b>', '論文為粗體，前面空一行', 0) + L('目錄、表目錄、圖目錄', '內容 14 號，單行間距', 0) + L('', '系徽浮水印刷淡，置於頁面正中央', 1), 'i、ii、iii')
+ + pg('前置頁', 4, 2, 2, 4, L('<b>摘要</b>', '18 號粗體置中，1.5 倍行高，前後段距 5 點，下方空一行', 1, 5.6) + L('　　內文用標楷體，英文與數字用 Times New Roman，英文內容用半形標點；中文內文裡的英文每個字字首大寫，冠詞與介系詞除外。', '14 號，1.5 倍行高，前後段距 5 點', 0) + L('<b>關鍵詞：居家照顧、留任意願</b>', '論文為粗體，前面空一行', 0) + L('<b style="font-family:Times New Roman,serif">Keywords: Home care, Retention intention</b>', '每個關鍵詞第一個字母大寫', 0) + L('目錄、表目錄、圖目錄', '內容 14 號，單行間距', 0) + L('', '系徽浮水印刷淡，置於頁面正中央', 1), 'i、ii、iii')
  + pg('正文', 4, 2, 2, 4, L('<b>第1章 緒論</b>', '18 號粗體置中，1.5 倍行高，前後段距 5 點，下方空一行', 1, 5.6) + L('1.1 研究背景與動機', '14 號靠左，前面空一行', 0) + L('　　內文首行縮排 2 字。', '', 0) + L('表 1.1 表標題在上', '置中，前面空一行', 1) + L('圖 1.1 圖標題在下', '置中，後面空一行', 1) + L('參考文獻', '單行間距，第二行起縮 2 字', 0), '1、2、3');
 $('tree').innerHTML = [['第1章', '18 號粗體置中', 0], ['1.1', '靠左，14 號', 0], ['1.1.1', '靠左，14 號', 0], ['（1）', '縮 2 字', 2], ['A.', '縮 4 字', 4], ['a.', '縮 6 字', 6], ['(a)', '縮 8 字', 8]].map(([a, b, n]) => `<li style="margin-left:${n * .8}em"><b>${a}</b>${b}</li>`).join('');
 $('diff').innerHTML = [['封面學位', '碩士論文計畫書', '碩士學位論文'], ['封面後空白頁', '無', '一頁'], ['必要部分', '摘要、目錄、各章、參考文獻', '加上誌謝與 ABSTRACT'], ['關鍵詞', '接在摘要後', '粗體，空一行'], ['文獻左縮排', '從版心左側起', '往內縮，對齊「中文部分」']].map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
 const em = t => { const r = parseRef(t); let o = '', k = 0; for (const [a, b] of r.emph) { o += xesc(r.text.slice(k, a)); for (const x of r.text.slice(a, b).split(/([\x00-\xff]+)/)) o += /^[\x00-\xff]+$/.test(x) ? `<i>${xesc(x)}</i>` : `<b>${xesc(x)}</b>`; k = b; } return o + xesc(r.text.slice(k)); };
 $('apa').tBodies[0].innerHTML = [['期刊', '林菁（2018）。國小探究式資訊素養融入課程之研究：理論與實踐。教育資料與圖書館學，55(2)，103-137。https://doi.org/10.6120/JoEMLS.201807_55(2).0004.RS.CM', 'Cole, T. W., Han, M.-J., Weathers, W. F., & Joyner, E. (2013). Library marc records into linked open data: Challenges and opportunities. Journal of Library Metadata, 13(2-3), 163-196. https://doi.org/10.1080/19386389.2013.826074'], ['圖書', '林東泰（2008）。大眾傳播理論（增訂三版）。師大書苑。', 'Cohen, L., Manion, L., & Morrison, K. (2007). Research methods in education (6th ed.). Routledge.'], ['專書篇章', '邱子恒（2017）。電子及網路資源描述與詮釋資料概論。在張慧銖（主編），資訊組織（頁 173-200）。Airiti Press。', 'Villazón-Terrazas, B., Vilches-Blázquez, L. M., Corcho, O., & Gómez-Pérez, A. (2011). Methodological guidelines for publishing government linked data. In D. Wood (Ed.), Linking government data (pp. 27-49). Springer.'], ['學位論文', '張衍（2016）。海峽兩岸檔案學教育之沿革與發展研究〔未出版之博士論文〕。國立政治大學圖書資訊與檔案學研究所。', 'Paige, B. E. (2017). Open data portals in northern New England states [Unpublished master’s thesis]. University of British Columbia.'], ['網頁', '洪文琪、陳明俐、紀凱齡、劉瑄儀、莊裕澤（2019年6月20日）。如何避開掠奪性期刊及研討會的陷阱。Research Portal 科技政策觀點。https://doi.org/10.6916/STPIRP.2019-06-20', 'Crotty, D. (2020, March 6). Ritual, process, and social interaction: The world’s oldest surviving video rental store. The Scholarly Kitchen. https://scholarlykitchen.sspnet.org/']].map(([t, a, b]) => `<tr><th>${t}</th><td>${em(a)}</td><td>${em(b)}</td></tr>`).join('');
-const hot = window.claude && window.claude.hot; hot && hot.snapshot && hot.snapshot(() => ({ mode: S.mode, wm: $('o-wm').checked, punct: $('o-punct').checked, apa: $('o-apa').checked, en: $('o-en').checked }));
-const boot = async d => { if (d && d.mode) { $('o-wm').checked = d.wm; $('o-punct').checked = d.punct; $('o-apa').checked = d.apa !== false; $('o-en').checked = d.en !== false; } try { S.buf = await makeSample(); await run(true); const c = cover(); demo0 = { name: c.student, adv: c.advisor, zh: c.zh, en: enPunct(c.en) }; } catch (e) { console.error(e); $('busy').textContent = '元件載入失敗，請檢查網路後重新整理'; } };
+const hot = window.claude && window.claude.hot; hot && hot.snapshot && hot.snapshot(() => ({ mode: S.mode, wm: $('o-wm').checked, punct: $('o-punct').checked, apa: $('o-apa').checked, en: $('o-en').checked, cap: $('o-cap').checked }));
+const boot = async d => { if (d && d.mode) { $('o-wm').checked = d.wm; $('o-punct').checked = d.punct; $('o-apa').checked = d.apa !== false; $('o-en').checked = d.en !== false; $('o-cap').checked = d.cap !== false; } try { S.buf = await makeSample(); await run(true); const c = cover(); demo0 = { name: c.student, adv: c.advisor, zh: c.zh, en: enPunct(c.en) }; } catch (e) { console.error(e); $('busy').textContent = '元件載入失敗，請檢查網路後重新整理'; } };
 hot && hot.ready ? hot.ready(boot) : boot();
 }
 </script></body></html>
